@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dateline: answers from the news, with the path they took</title>
-<meta name="description" content="Ask a question across 609 news reports. Every answer shows the reports it came from, when they were published and how they connect.">
+<title>Dateline: answers from the news, with their sources</title>
+<meta name="description" content="Ask a news archive, screen a name, or connect two names. Every answer cites the reports it came from, when they were published and how they connect.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -92,7 +92,12 @@ body.answered .try p.scope { display: none; }
 .said mark { background: var(--marker); color: inherit; padding: 0 8px; margin-left: -8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .said.stop { font-size: 22px; }
 .said.long { font-size: 19px; line-height: 1.3; letter-spacing: 0; }
-.why { margin: 8px 0 0; font-size: 14px; max-width: 56ch; }
+.why { margin: 10px 0 0; font-size: 15px; line-height: 1.5; max-width: 62ch; }
+.cite { font: inherit; font-size: 12px; font-weight: 700; color: var(--route); background: var(--route-soft); border: 0; border-radius: 4px; padding: 0 5px; margin: 0 1px; cursor: pointer; vertical-align: 1px; }
+.cite:hover { background: var(--route); color: #fff; }
+.checked { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.checked b { color: #1E6B3A; font-weight: 600; }
+.checked.warn b { color: #7A5B00; }
 .said.stop mark { background: none; color: var(--stop); padding: 0; margin: 0; }
 .without { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
 .without b { color: var(--ink); font-size: 15px; }
@@ -128,6 +133,9 @@ body.answered .try p.scope { display: none; }
 .report .meta { color: var(--muted); font-size: 13px; margin: 1px 0 0 24px; }
 .report blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 6px 0 0 24px; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 76ch; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .report.open blockquote { display: block; }
+.report.flash { background: var(--route-soft); box-shadow: 0 0 0 8px var(--route-soft); border-radius: 4px; transition: background .2s; }
+.try p.second { margin-top: 10px; }
+.try .bench button { font-weight: 500; color: var(--muted); }
 .report .toggle { font-size: 13px; font-weight: 600; color: var(--route); background: none; border: 0; padding: 5px 0 0; margin-left: 24px; cursor: pointer; }
 
 .before h2 { font-size: 20px; letter-spacing: -0.01em; color: var(--ink); font-weight: 700; margin: 0 0 4px; }
@@ -170,6 +178,42 @@ body.answered .try p.scope { display: none; }
 .chain li .meta { color: var(--muted); font-size: 13.5px; margin: 2px 0 0; }
 .chain li blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 78ch; }
 
+/* ---- Screen a name ---- */
+.screen-pick { display: grid; grid-template-columns: minmax(0, 520px) auto; gap: 10px; justify-content: start; }
+.screen-try { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: 13.5px; }
+.screen-try button { font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.screen-try button:hover { border-color: var(--route); color: var(--route); }
+.dossier { display: none; margin: 18px 0 0; grid-template-columns: minmax(300px, 4fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+.dossier.on { display: grid; }
+.dossier h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.who { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.who small { display: block; font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 4px; }
+.tally { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 22px; justify-content: start; margin: 14px 0 0; }
+.tally b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tally span { font-size: 13px; color: var(--muted); }
+.weeks { display: block; width: 100%; height: auto; margin: 4px 0 0; }
+.weeks rect { fill: var(--route); }
+.weeks rect.none { fill: var(--rule); }
+.weeks text { font-family: var(--ui); font-size: 11px; fill: var(--muted); }
+.names { display: flex; flex-wrap: wrap; gap: 6px; }
+.names button { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+.names button:hover { border-color: var(--route); color: var(--route); }
+.names button small, .outlets small { color: var(--muted); margin-left: 4px; }
+.outlets { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
+.fact-list, .time-list { list-style: none; margin: 0; padding: 0; }
+.fact-list li, .time-list li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.fact-list li:first-child, .time-list li:first-child { border-top: 0; padding-top: 2px; }
+.fact-list .line { font-weight: 700; }
+.fact-list .line i { font-style: normal; font-weight: 500; color: var(--route); background: var(--route-soft); border-radius: 4px; padding: 1px 7px; margin: 0 6px; font-size: 13px; }
+.fact-list blockquote, .time-list blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 5px 0 0; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 78ch; }
+.fact-list .meta, .time-list .meta { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+.time-list .head { display: flex; gap: 10px; align-items: baseline; }
+.time-list .day { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 92px; }
+.time-list .title { font-weight: 600; }
+.time-list .tag { font-size: 12px; font-weight: 700; color: #7A5B00; background: #FFF4C2; border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+.scroll { max-height: 460px; overflow: auto; margin: 0 -8px; padding: 0 8px; }
+.ask-link { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--route); background: none; border: 0; padding: 0; margin: 14px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---- Benchmark ---- */
 h3.tier { font-size: 18px; letter-spacing: -0.01em; margin: 26px 0 8px; }
 table { border-collapse: collapse; width: 100%; background: var(--sheet); border-radius: 10px; overflow: hidden; font-size: 14.5px; }
@@ -195,6 +239,9 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
   .ask.on { grid-template-columns: 1fr; }
   .verdict { grid-template-columns: 1fr; }
   .pair { grid-template-columns: 1fr; }
+  .dossier.on { grid-template-columns: 1fr; }
+  .screen-pick { grid-template-columns: 1fr; }
+  .scroll { max-height: none; }
   .bars .row { grid-template-columns: 110px 1fr; }
   .sources .list { max-height: none; }
 }
@@ -206,6 +253,7 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
     <div class="brand"><span>Dateline</span></div>
     <div class="tabs" role="tablist" aria-label="Views">
       <button role="tab" aria-selected="true" aria-controls="view-ask" id="tab-ask">Ask</button>
+      <button role="tab" aria-selected="false" aria-controls="view-screen" id="tab-screen">Screen a name</button>
       <button role="tab" aria-selected="false" aria-controls="view-connect" id="tab-connect">Connect two names</button>
       <button role="tab" aria-selected="false" aria-controls="view-benchmark" id="tab-benchmark">Benchmark</button>
     </div>
@@ -216,7 +264,7 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
     <section class="panel ask on" id="view-ask" role="tabpanel" aria-labelledby="tab-ask">
       <div class="left">
         <h1>Which report said it, and when?</h1>
-        <p class="lede">Ask a question about the news. Dateline finds the reports your question refers to by walking a graph in HydraDB, answers only from what those reports say, and shows you where each part of the answer came from.</p>
+        <p class="lede">Ask a question about the news. Dateline finds the reports your question refers to by walking a graph in HydraDB, answers only from what those reports say, and cites the source of every sentence.</p>
 
         <form class="ask-form" id="ask-form">
           <label for="question" style="position:absolute;left:-9999px">Your question</label>
@@ -226,9 +274,11 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
         <label class="options"><input type="checkbox" id="compare" checked> Also answer without the graph, to compare</label>
 
         <div class="try">
-          <p>Try a question from the benchmark:</p>
+          <p>Try a question:</p>
           <div id="examples"></div>
-          <p class="scope">This demo searches the archive of the public MultiHop-RAG benchmark: 609 reports from 49 publishers, September to December 2023, so its answers can be checked against the benchmark's own. The same pipeline builds the graph from any dated, attributed news feed.</p>
+          <p class="second">Or one from the MultiHop-RAG benchmark:</p>
+          <div id="bench-examples" class="bench"></div>
+          <p class="scope">This archive holds 609 reports from 49 publishers, 26 September to 25 December 2023. It is the corpus of the public MultiHop-RAG benchmark, so answers can be checked. The same pipeline builds the graph from any dated, attributed news feed.</p>
         </div>
         <div class="note" id="error" role="alert"></div>
 
@@ -273,6 +323,7 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
               <h2>Answer</h2>
               <div class="said" id="said"><mark></mark></div>
               <p class="why" id="why" hidden></p>
+              <p class="checked" id="checked" hidden></p>
               <p class="without" id="without" hidden></p>
             </div>
             <dl class="facts" id="facts"></dl>
@@ -286,6 +337,33 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
             <h2 id="sources-title">Sources</h2>
             <div class="list" id="reports"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel wide" id="view-screen" role="tabpanel" aria-labelledby="tab-screen">
+      <h2>Screen a name</h2>
+      <p>Everything the archive holds on one person, company or team: every report that names it in time order, who published it, the names that appear with it, and the facts reported about it, each with the sentence it came from.</p>
+      <div class="screen-pick">
+        <div class="pick"><input id="screen" autocomplete="off" placeholder="A person or a company, for example Sam Bankman-Fried" aria-label="Name to screen"><ul id="screen-list"></ul></div>
+        <button class="go" id="screen-button" type="button">Screen</button>
+      </div>
+      <div class="screen-try" id="screen-try"><span>Try:</span></div>
+      <div class="note" id="screen-error" role="alert"></div>
+      <div class="dossier" id="dossier">
+        <div>
+          <div class="card">
+            <div class="who" id="who"></div>
+            <div class="tally" id="tally"></div>
+            <button class="ask-link" id="ask-about" type="button"></button>
+          </div>
+          <div class="card"><h3>Coverage by week</h3><svg class="weeks" id="weeks" role="img" aria-label="Reports per week"></svg></div>
+          <div class="card"><h3>Who published them</h3><ul class="outlets" id="outlets"></ul></div>
+          <div class="card"><h3 id="company-title">Appears with</h3><div class="names" id="company"></div></div>
+        </div>
+        <div>
+          <div class="card"><h3 id="facts-title">Facts reported</h3><div class="scroll"><ul class="fact-list" id="fact-list"></ul></div></div>
+          <div class="card"><h3 id="timeline-title">Reports, oldest first</h3><div class="scroll"><ul class="time-list" id="time-list"></ul></div></div>
         </div>
       </div>
     </section>
@@ -319,18 +397,26 @@ const svgEl = (tag, attrs = {}, text) => { const n = document.createElementNS("h
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 const fmtDate = (iso) => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
-const insufficient = (text) => /insufficient/i.test(text);
+const insufficient = (text) => /insufficient|^not enough in the archive/i.test(text);
+// "CEO_OF" as "CEO of": a relation type in plain words, with the usual abbreviations kept in capitals.
+const relation = (type) => type.replace(/_/g, " ").toLowerCase().replace(/\b(ceo|cto|cfo|coo|ai|us|uk|eu|ipo|nfl|nba|mlb|ufc|fbi|sec|doj|ftc)\b/g, (m) => m.toUpperCase());
 
 const EXAMPLES = [
-  ["Which report came first", "Did the Sporting News report on Elijah Garcia's 16th victory before The Roar | Sports Writers Blog covered the first-round knockout by Jai Opetaia against Ellis Zorro?"],
+  ["Which outlet reported first", "Did TechCrunch report on Sam Altman's firing before Fortune did?"],
+  ["What one outlet reported", "What did The Verge report about the Epic v. Google trial?"],
+  ["Coverage over a week", "How did coverage of OpenAI change between November 17 and November 22, 2023?"],
+  ["Typed in a hurry", "who is sam bankman-fried and what is he accused of"],
+  ["Not in the archive", "What did CNET report about the iPhone 16 launch?"],
+];
+const BENCH_EXAMPLES = [
   ["Two reports compared", "Does the TechCrunch article suggest that Sam Altman is involved in a new venture, while the Fortune article discusses the roles of Matt Huang and Gary Wang in the context of venture capital and FTX, without indicating any new venture involvement for them?"],
   ["Who links two reports", "Which individual is implicated in both inflating the value of a Manhattan apartment to a figure not yet achieved in New York City's real estate history, according to 'Fortune', and is also accused of adjusting this apartment's valuation to compensate for a loss in another asset's worth, as reported by 'The Age'?"],
   ["Two dated reports", "Between the TechCrunch report on Epic Games' antitrust battle with Google published on November 6, 2023, and the TechCrunch report on a news publisher filing a class action antitrust suit against Google published on December 15, 2023, was there consistency in the portrayal of Google's anticompetitive allegations?"],
-  ["Not in the archive", "Considering the features highlighted in an article from The Verge about the iPhone 13's camera system and the battery life improvements mentioned in a piece by CNET, which model of the iPhone 13 series was noted for having the best combination of both attributes?"],
 ];
+const SCREEN_EXAMPLES = ["Sam Bankman-Fried", "Sam Altman", "Binance", "Epic Games", "Taylor Swift"];
 
 // ---- tabs ----
-const tabs = ["ask", "connect", "benchmark"];
+const tabs = ["ask", "screen", "connect", "benchmark"];
 tabs.forEach((name) => $("tab-" + name).addEventListener("click", () => {
   tabs.forEach((t) => { $("tab-" + t).setAttribute("aria-selected", String(t === name)); $("view-" + t).classList.toggle("on", t === name); });
   if (name === "benchmark") loadBenchmark();
@@ -338,16 +424,25 @@ tabs.forEach((name) => $("tab-" + name).addEventListener("click", () => {
 
 // ---- what the archive holds ----
 fetch("/api/stats").then((r) => r.json()).then((s) => {
+  archiveSpan = s.first_day && s.last_day ? [s.first_day, s.last_day] : null;
   const box = $("holdings"); box.replaceChildren();
   box.append(document.createTextNode("Searching "), el("b", {}, plural(s.articles, "report")), document.createTextNode(" from "), el("b", {}, plural(s.publishers, "publisher")), document.createTextNode(", linked to "), el("b", {}, s.entities.toLocaleString()), document.createTextNode(" people, companies and other names"));
 }).catch(() => {});
 
 // ---- examples ----
-EXAMPLES.forEach(([kind, text]) => {
+[[EXAMPLES, "examples"], [BENCH_EXAMPLES, "bench-examples"]].forEach(([list, box]) => list.forEach(([kind, text]) => {
   const b = el("button", { type: "button", title: text }, kind);
   b.addEventListener("click", () => { $("question").value = text; $("ask-form").requestSubmit(); });
-  $("examples").append(b);
-});
+  $(box).append(b);
+}));
+
+// A reply that is not JSON (a proxy's error page, a dropped connection) still gets a plain message.
+async function readJson(response, fallback) {
+  let data = null;
+  try { data = JSON.parse(await response.text()); } catch (e) { /* not JSON */ }
+  if (!response.ok || data === null) throw new Error(data && typeof data.detail === "string" ? data.detail : fallback);
+  return data;
+}
 
 // ---- ask ----
 const STAGES = ["Reading the question", "Walking the graph in HydraDB", "Choosing the report for each reference", "Checking what links them", "Reading the reports and answering"];
@@ -367,13 +462,12 @@ $("ask-form").addEventListener("submit", async (event) => {
   waiting();
   try {
     const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, compare: $("compare").checked }) });
-    const data = await response.json();
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The question could not be answered.");
+    const data = await readJson(response, "The question could not be answered just now. Please ask again.");
     history.replaceState(null, "", "?q=" + encodeURIComponent(question));
     show(data);
   } catch (error) {
     $("trail").hidden = true;
-    $("error").textContent = error.message + " Check the question and ask again.";
+    $("error").textContent = error.message === "Failed to fetch" ? "The app could not be reached. Check your connection and ask again." : error.message;
     $("error").classList.add("on");
   } finally {
     button.disabled = false; button.textContent = "Ask";
@@ -387,17 +481,26 @@ function show(data) {
 
   const said = $("said"), none = insufficient(g.answer);
   said.classList.toggle("stop", none);
-  // A long answer ends with its verdict: show that large and the reasoning beneath it.
-  const lines = g.answer.split(/\n+/).map((x) => x.trim()).filter(Boolean);
-  const verdict = lines.length > 1 && lines[lines.length - 1].length <= 40 ? lines.pop() : null;
-  said.classList.toggle("long", !none && !verdict && g.answer.length > 60);
-  said.firstElementChild.textContent = none ? "Not enough in the archive to answer" : verdict || g.answer;
-  $("why").hidden = !verdict; $("why").textContent = verdict ? lines.join(" ") : "";
+  said.classList.toggle("long", !none && g.answer.length > 60);
+  said.firstElementChild.textContent = none ? "Not enough in the archive to answer" : g.answer;
+  const why = $("why"); why.hidden = !g.explanation; why.replaceChildren(...cited(g.explanation || ""));
+  const checked = $("checked"), c = g.citations;
+  checked.hidden = !c; checked.classList.toggle("warn", !!c && !c.ok); checked.replaceChildren();
+  if (c && c.ok) checked.append(el("b", {}, "Citations checked."), document.createTextNode(" Every name and number in the explanation appears in the source it cites."));
+  else if (c) {
+    const missing = [...new Set(c.unsupported.flatMap((u) => u.missing))].slice(0, 5);
+    const parts = [];
+    if (missing.length) parts.push(`the cited sources do not contain ${missing.map((m) => "“" + m + "”").join(", ")}`);
+    if (c.uncited.length) parts.push(`${plural(c.uncited.length, "sentence")} cites no source`);
+    if (c.unknown.length) parts.push("a citation points at no source");
+    checked.append(el("b", {}, "Citation check flagged: "), document.createTextNode(parts.join("; ") + ". Read those sources before relying on it."));
+  }
 
   const without = $("without");
   if (data.baseline) {
+    const b = data.baseline;
     without.hidden = false; without.replaceChildren();
-    without.append(document.createTextNode("Without the graph, keyword search over the same passages answered "), el("b", {}, insufficient(data.baseline.answer) ? "not enough to answer" : data.baseline.answer));
+    without.append(document.createTextNode("Without the graph, keyword search over the same passages answered: "), el("b", {}, insufficient(b.answer) ? "not enough to answer" : b.answer), document.createTextNode(b.explanation ? " " + b.explanation.replace(/\s*\[[0-9,\s]+\]/g, "") : ""));
   } else { without.hidden = true; }
 
   const facts = $("facts"); facts.replaceChildren();
@@ -411,7 +514,25 @@ function show(data) {
 
   drawPath(trace);
   drawTrail(data);
-  facts.querySelector("dd").textContent = String(drawSources(g, trace));
+  facts.querySelector("dd").textContent = String(drawSources(g));
+}
+
+// The explanation with each [1] or [1, 3] turned into buttons that jump to the source.
+function cited(text) {
+  const out = [];
+  text.split(/(\[[0-9,\s]+\])/).forEach((part) => {
+    if (!/^\[[0-9,\s]+\]$/.test(part)) { if (part) out.push(document.createTextNode(part)); return; }
+    part.match(/[0-9]+/g).forEach((n) => {
+      const b = el("button", { type: "button", class: "cite", title: "Show source " + n }, n);
+      b.addEventListener("click", () => {
+        const target = document.getElementById("source-" + n); if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        target.classList.add("flash", "open"); setTimeout(() => target.classList.remove("flash"), 1600);
+      });
+      out.push(b);
+    });
+  });
+  return out;
 }
 
 // ---- the five steps, filled with what actually happened ----
@@ -428,7 +549,7 @@ function drawTrail(data) {
   let li = step("Read the question");
   if (slots.length) {
     detail(li, `It refers to ${plural(slots.length, "report")}:`);
-    chips(li, slots.map((s) => (s.publishers.length ? s.publishers.map((p) => clip(p, 26)).join(" or ") : "any publisher") + (s.day ? ", " + fmtDate(s.day) : "")), "ref");
+    chips(li, slots.map((s) => (s.publishers.length ? s.publishers.map((p) => clip(p, 26)).join(" or ") : "any publisher") + (s.day ? ", " + fmtDate(s.day) : (s.days || []).length ? `, ${fmtDate(s.days[0])} to ${fmtDate(s.days[1])}` : "")), "ref");
   } else { detail(li, "No publisher or date is named, so the whole archive is searched."); }
   const names = (trace.entities || []).map((e) => e.name);
   if (names.length) { detail(li, "Names it recognised in the graph:"); chips(li, [...new Set(names)].slice(0, 7)); }
@@ -459,7 +580,7 @@ function drawTrail(data) {
   // 5
   const q = trace.quoted || {};
   li = step("Read the reports and answered", `${(g.llm_ms / 1000).toFixed(1)} s`);
-  detail(li, `${plural(q.sentences || 0, "sentence")} from ${plural(q.reports || 0, "report")}` + (q.keyword_passages ? `, plus ${plural(q.keyword_passages, "passage")} found by keyword as a safety net` : "") + `. ${data.model} wrote the answer from these only.`);
+  detail(li, `${plural(q.sentences || 0, "sentence")} from ${plural(q.reports || 0, "report")}` + (q.keyword_passages ? `, plus ${plural(q.keyword_passages, "passage")} found by keyword as a safety net` : "") + `. ${data.model} wrote the answer from these only, and each citation was checked against its source.`);
 }
 
 // The reports chosen for the references in the question, and the names two or more of them share.
@@ -469,36 +590,25 @@ function sharedByLeads(trace) {
   return (trace.shared || []).filter((s) => s.articles.filter((node) => leads.has(node)).length >= 2);
 }
 
-// ---- sources ----
-function drawSources(g, trace) {
-  const passages = g.passages.filter((p) => !p.startsWith("Knowledge graph records"));
-  const groups = new Map();
-  passages.forEach((p) => {
-    const cut = p.indexOf("\n\n"); const head = p.slice(0, cut), body = p.slice(cut + 2);
-    const title = (head.match(/^title: (.*)$/m) || [, ""])[1];
-    if (!groups.has(title)) groups.set(title, []);
-    groups.get(title).push(body);
-  });
-  const byTitle = new Map((trace.articles || []).map((a) => [a.title, a]));
-  (trace.also_read || []).forEach((a) => { if (!byTitle.has(a.title)) byTitle.set(a.title, { ...a, net: true }); });
-  const when = (t) => { const m = byTitle.get(t) || {}; return (m.net ? "9" : m.rank ? "5" : "0") + (m.published_at || m.date || ""); };
-  const ordered = [...groups.entries()].sort((a, b) => when(a[0]).localeCompare(when(b[0])));
-  $("sources-title").textContent = `Sources: the passages the answer was written from, ${plural(ordered.length, "report")}`;
+// ---- sources: numbered as the answer cites them ----
+function drawSources(g) {
+  const sources = g.sources || [];
+  const distinct = new Set(sources.map((x) => x.id)).size;
+  $("sources-title").textContent = `Sources: the ${plural(sources.length, "passage")} the answer was written from, ${plural(distinct, "report")}`;
   const reports = $("reports"); reports.replaceChildren();
-  ordered.forEach(([title, bodies], i) => {
-    const meta = byTitle.get(title) || {};
-    const box = el("article", { class: "report" });
-    const header = el("header"); header.append(el("span", { class: "n" }, String(i + 1)), el("h3", {}, title)); box.append(header);
-    const line = el("div", { class: "meta" }, `${meta.publisher || ""}, ${meta.date ? fmtDate(meta.date) : ""}${meta.net ? ". Also read: found by keyword match. " : meta.rank ? ". Also read: the graph's second choice. " : ". "}`);
-    if (meta.url && /^https?:\/\//.test(meta.url)) line.append(el("a", { href: meta.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
-    box.append(line);
-    box.append(el("blockquote", {}, bodies.join("\n[...]\n").trim()));
+  const label = { second: " Also read: the graph's second choice.", keyword: " Also read: found by keyword match." };
+  sources.forEach((src) => {
+    const box = el("article", { class: "report", id: "source-" + src.n });
+    const header = el("header"); header.append(el("span", { class: "n" }, String(src.n)), el("h3", {}, src.title)); box.append(header);
+    const line = el("div", { class: "meta" }, `${src.publisher}, ${src.date ? fmtDate(src.date) : ""}.${label[src.kind] || ""} `);
+    if (/^https?:\/\//.test(src.url || "")) line.append(el("a", { href: src.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
+    box.append(line, el("blockquote", {}, src.text.trim()));
     const toggle = el("button", { class: "toggle", type: "button", "aria-expanded": "false" }, "Show all of it");
     toggle.addEventListener("click", () => { const open = box.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Show less" : "Show all of it"; });
     box.append(toggle);
     reports.append(box);
   });
-  return ordered.length;
+  return distinct;
 }
 
 // ---- the path: publishers, the reports found (oldest at top), the entities that link them ----
@@ -557,34 +667,116 @@ function drawPath(trace) {
   svg.append(edges, nodes);
 }
 
-// ---- connect ----
-const chosen = { from: null, to: null };
-["from", "to"].forEach((side) => {
+// ---- name pickers (Screen a name, Connect two names) ----
+const chosen = { from: null, to: null, screen: null };
+const lookup = (q) => fetch("/api/entities?q=" + encodeURIComponent(q)).then((r) => r.json()).catch(() => []);
+["from", "to", "screen"].forEach((side) => {
   const input = $(side), list = $(side + "-list"); let timer;
   input.addEventListener("input", () => {
     chosen[side] = null; clearTimeout(timer);
     const q = input.value.trim(); if (q.length < 2) { list.classList.remove("on"); return; }
     timer = setTimeout(async () => {
-      const items = await fetch("/api/entities?q=" + encodeURIComponent(q)).then((r) => r.json()).catch(() => []);
+      const items = await lookup(q);
       list.replaceChildren();
       items.forEach((item) => {
         const li = el("li"), b = el("button", { type: "button" });
-        b.append(document.createTextNode(item.name + " "), el("small", {}, item.type));
-        b.addEventListener("click", () => { chosen[side] = item; input.value = item.name; list.classList.remove("on"); });
+        b.append(document.createTextNode(item.name + " "), el("small", {}, `${item.type}, ${plural(item.reports || 0, "report")}`));
+        b.addEventListener("click", () => { chosen[side] = item; input.value = item.name; list.classList.remove("on"); if (side === "screen") screenName(item.id); });
         li.append(b); list.append(li);
       });
       list.classList.toggle("on", items.length > 0);
     }, 220);
   });
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter" && side === "screen") $("screen-button").click(); });
 });
+
+// ---- screen a name ----
+SCREEN_EXAMPLES.forEach((name) => {
+  const b = el("button", { type: "button" }, name);
+  b.addEventListener("click", async () => { $("screen").value = name; const items = await lookup(name); if (items.length) screenName(items[0].id); });
+  $("screen-try").append(b);
+});
+$("screen-button").addEventListener("click", async () => {
+  if (chosen.screen) return screenName(chosen.screen.id);
+  const items = await lookup($("screen").value.trim());
+  if (items.length) return screenName(items[0].id);
+  const err = $("screen-error"); err.textContent = "No name in the archive matches that. Try a person, a company or a team."; err.classList.add("on");
+});
+let archiveSpan = null;
+async function screenName(id) {
+  const err = $("screen-error"); err.classList.remove("on"); $("screen-list").classList.remove("on");
+  const button = $("screen-button"); button.disabled = true; button.textContent = "Screening…";
+  try {
+    const d = await readJson(await fetch("/api/profile?entity=" + encodeURIComponent(id)), "The name could not be screened just now. Please try again.");
+    chosen.screen = d.entity; $("screen").value = d.entity.name;
+    const who = $("who"); who.replaceChildren(document.createTextNode(d.entity.name));
+    who.append(el("small", {}, d.entity.type + (d.entity.also.length ? ". Also written " + d.entity.also.slice(0, 4).join(", ") : "")));
+    const tally = $("tally"); tally.replaceChildren();
+    [[d.reports, d.reports === 1 ? "report names it" : "reports name it"], [d.about, d.about === 1 ? "is mainly about it" : "are mainly about it"], [d.publishers.length, d.publishers.length === 1 ? "publisher" : "publishers"]].forEach(([n, label]) => { const cell = el("div"); cell.append(el("b", {}, n.toLocaleString()), el("span", {}, label)); tally.append(cell); });
+    $("ask-about").textContent = `Ask Dateline about ${d.entity.name}`;
+    $("ask-about").onclick = () => { $("question").value = `What has been reported about ${d.entity.name}?`; $("tab-ask").click(); $("question").focus(); };
+    drawWeeks(d.timeline);
+    const outlets = $("outlets"); outlets.replaceChildren();
+    d.publishers.slice(0, 8).forEach((x) => { const li = el("li", {}, x.name); li.append(el("small", {}, String(x.reports))); outlets.append(li); });
+    if (d.publishers.length > 8) outlets.append(el("li", {}, `and ${d.publishers.length - 8} more`));
+    const company = $("company"); company.replaceChildren();
+    $("company-title").textContent = d.company.length ? "Appears with (number of reports that name both)" : "Appears with";
+    d.company.forEach((x) => { const b = el("button", { type: "button", title: `Screen ${x.name}` }, x.name); b.append(el("small", {}, String(x.reports))); b.addEventListener("click", () => screenName(x.id)); company.append(b); });
+    if (!d.company.length) company.append(document.createTextNode("No other name appears with it in two or more reports."));
+    const facts = $("fact-list"); facts.replaceChildren();
+    $("facts-title").textContent = d.facts.length ? `Facts reported: ${d.facts.length}, each with the sentence it was extracted from` : "Facts reported";
+    d.facts.forEach((f) => {
+      const li = el("li"), line = el("div", { class: "line" });
+      line.append(document.createTextNode(f.from.name), el("i", {}, relation(f.relation)), document.createTextNode(f.to.name));
+      const meta = el("div", { class: "meta" }, `${f.article.publisher}, ${fmtDate(f.article.date)}: ${f.article.title} `);
+      if (/^https?:\/\//.test(f.article.url || "")) meta.append(el("a", { href: f.article.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
+      li.append(line, el("blockquote", {}, f.quote), meta); facts.append(li);
+    });
+    if (!d.facts.length) facts.append(el("li", {}, "The graph holds no fact about this name that one sentence of a report states outright."));
+    const times = $("time-list"); times.replaceChildren();
+    $("timeline-title").textContent = `Reports that name it, oldest first: ${d.reports}` + (d.first ? `, ${fmtDate(d.first)} to ${fmtDate(d.last)}` : "");
+    d.timeline.forEach((r) => {
+      const li = el("li"), head = el("div", { class: "head" });
+      const title = el("span", { class: "title" }, r.title); if (r.about) title.append(el("span", { class: "tag" }, "mainly about it"));
+      head.append(el("span", { class: "day" }, fmtDate(r.date)), title); li.append(head);
+      if (r.quote) li.append(el("blockquote", {}, r.quote));
+      const meta = el("div", { class: "meta" }, r.publisher + " ");
+      if (/^https?:\/\//.test(r.url || "")) meta.append(el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
+      li.append(meta); times.append(li);
+    });
+    $("dossier").classList.add("on");
+  } catch (error) { err.textContent = error.message; err.classList.add("on"); }
+  finally { button.disabled = false; button.textContent = "Screen"; }
+}
+// Reports per week across the archive's span, so quiet weeks show as well as busy ones.
+function drawWeeks(timeline) {
+  const svg = $("weeks"); svg.replaceChildren();
+  const span = archiveSpan || (timeline.length ? [timeline[0].date, timeline[timeline.length - 1].date] : null);
+  if (!span) return;
+  const day = 86400000, start = Date.parse(span[0] + "T00:00:00Z"), end = Date.parse(span[1] + "T00:00:00Z");
+  const weeks = Math.max(1, Math.ceil((end - start + day) / (7 * day)));
+  const counts = new Array(weeks).fill(0);
+  timeline.forEach((r) => { const i = Math.floor((Date.parse(r.date + "T00:00:00Z") - start) / (7 * day)); if (i >= 0 && i < weeks) counts[i] += 1; });
+  const W = 360, H = 96, base = 72, gap = 3, bar = (W - gap * (weeks - 1)) / weeks, top = Math.max(...counts, 1);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  counts.forEach((n, i) => {
+    const h = n ? Math.max(4, (n / top) * (base - 14)) : 2, x = i * (bar + gap);
+    const rect = svgEl("rect", { x, y: base - h, width: bar, height: h, rx: 2, class: n ? "" : "none" });
+    const from = new Date(start + i * 7 * day).toISOString().slice(0, 10);
+    rect.append(svgEl("title", {}, `Week of ${fmtDate(from)}: ${plural(n, "report")}`));
+    svg.append(rect);
+    if (n === top && n > 0) svg.append(svgEl("text", { x: x + bar / 2, y: base - h - 4, "text-anchor": "middle" }, String(n)));
+  });
+  svg.append(svgEl("text", { x: 0, y: H - 6 }, fmtDate(span[0])), svgEl("text", { x: W, y: H - 6, "text-anchor": "end" }, fmtDate(span[1])));
+}
+
+// ---- connect ----
 $("connect-button").addEventListener("click", async () => {
   const err = $("connect-error"); err.classList.remove("on"); $("chain").classList.remove("on");
   if (!chosen.from || !chosen.to) { err.textContent = "Pick both names from the suggestions first."; err.classList.add("on"); return; }
   const button = $("connect-button"); button.disabled = true; button.textContent = "Finding…";
   try {
-    const response = await fetch(`/api/connect?a=${encodeURIComponent(chosen.from.id)}&b=${encodeURIComponent(chosen.to.id)}`);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "The lookup failed.");
+    const data = await readJson(await fetch(`/api/connect?a=${encodeURIComponent(chosen.from.id)}&b=${encodeURIComponent(chosen.to.id)}`), "The lookup failed. Please try again.");
     const steps = $("chain-steps"); steps.replaceChildren();
     const fact = $("chain-fact"); fact.hidden = true;
     if (!data.found) { err.textContent = `No report in this archive names ${data.start.name} and ${data.end.name} together, and no single name links them.`; err.classList.add("on"); return; }
@@ -596,7 +788,7 @@ $("connect-button").addEventListener("click", async () => {
     const badge = el("span", { class: "strength " + (data.strength || "") }, strength);
     $("chain-verdict").prepend(badge);
     if (caution) $("chain-verdict").append(el("span", { class: "caution" }, caution));
-    if (data.fact) { fact.hidden = false; fact.replaceChildren(document.createTextNode("Reported: "), el("b", {}, `${data.fact.from} ${data.fact.relation.replace(/_/g, " ").toLowerCase()} ${data.fact.to}`)); }
+    if ((data.facts || []).length) { fact.hidden = false; fact.replaceChildren(document.createTextNode("Reported, with the sentence in the source: "), el("b", {}, data.facts.map((f) => `${f.from.name} ${relation(f.relation)} ${f.to.name}`).join("; "))); }
     data.links.forEach((link) => {
       const li = el("li");
       li.classList.add(link.strength || "");
@@ -646,10 +838,11 @@ async function loadBenchmark() {
   });
 }
 
-// A link ending in #connect or #benchmark opens that view; /?q=... asks the question straight away.
+// A link ending in #screen, #connect or #benchmark opens that view. /?q=... fills the question in;
+// the visitor presses Ask, so a link preview or a crawler never spends a model call.
 if (tabs.includes(location.hash.slice(1))) $("tab-" + location.hash.slice(1)).click();
 const preset = new URLSearchParams(location.search).get("q");
-if (preset) { $("question").value = preset; $("ask-form").requestSubmit(); }
+if (preset) $("question").value = preset.slice(0, 600);
 </script>
 </body>
 </html>

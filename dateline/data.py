@@ -59,7 +59,7 @@ class Question:
 
 @lru_cache(maxsize=1)
 def load_articles() -> list[Article]:
-    rows = json.loads(CORPUS_PATH.read_text())
+    rows = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
     return [
         Article(
             id=f"art-{i + 1:04d}",
@@ -84,7 +84,7 @@ def articles_by_id() -> dict[str, Article]:
 def load_questions() -> list[Question]:
     by_url = {a.url: a.id for a in load_articles()}
     out = []
-    for row in json.loads(QUERIES_PATH.read_text()):
+    for row in json.loads(QUERIES_PATH.read_text(encoding="utf-8")):
         qid = "q-" + hashlib.sha256(row["query"].encode()).hexdigest()[:10]
         evidence = tuple(Evidence(by_url[e["url"]], e["fact"]) for e in row["evidence_list"])
         out.append(Question(qid, row["query"], row["answer"], row["question_type"], evidence))

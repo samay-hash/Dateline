@@ -30,7 +30,7 @@ import json
 import math
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -42,8 +42,9 @@ from . import config, llm
 from .bm25 import BM25, tokenize
 from .data import Question
 from .graph_store import open_graph
+from .dates import find_dates
 from .names import is_proper, occurrences
-from .systems import Retrieval, Retriever
+from .retrieval import Retrieval, Retriever
 
 ENTITY_TYPES = ["Person", "Organization", "Team", "Product", "Event", "Place", "Work"]
 MONTHS = {
@@ -52,7 +53,6 @@ MONTHS = {
         "january february march april may june july august september october november december".split()
     )
 }
-_DATE = re.compile(r"\b(" + "|".join(MONTHS) + r")\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b", re.I)
 _TOKEN = re.compile(r"[A-Za-z0-9]+(?:[.'’&-][A-Za-z0-9]+)*")
 # Words that start questions or name months: capitalised, but never an entity on their own.
 _NOT_A_NAME = frozenset(
@@ -63,6 +63,16 @@ _NOT_A_NAME = frozenset(
 
 _CLAUSE_BREAK = re.compile(r",|;|\s(?=(?:while|whereas|whilst)\s)|\s(?=and\s+(?:the|a|an|another)\s)|\s(?=compared\s+to\s)")
 _BACKWARD = re.compile(r"(?:and\s+)?(?:as\s+)?(?:according to|reported by|stated by|mentioned by|covered by|discussed by|per)\b")
+
+# A publisher typed in lower case whose name is also an ordinary word ("fortune", "wired", "the age")
+# counts only next to words like these.
+_CUE_BEFORE = re.compile(r"(?:according to|reported by|reported in|published by|published in|covered by|as per)\s+(?:the\s+)?$")
+_CUE_AFTER = re.compile(r"^(?:'s|’s)?\s+(?:report|article|piece|story|coverage|review|interview|said|says|say|wrote|writes|reported|published|claim|covered)")
+
+# A date written without a year ("on November 16th") is often when something happened, not when a
+# report came out. Beside a publisher it dates the report only with one of these words close by.
+_DATED_BEFORE = re.compile(r"\b(?:publish\w*|report\w*|article|piece|story|stories|coverage|dated|wrote|writes|said|says|covered|posted|edition|issue)\b")
+_DATED_AFTER = re.compile(r"^\s*(?:report|article|piece|story|coverage|edition|issue)\b")
 
 _NAME = r"((?:[A-Z][\w&.'’-]*)(?:\s+(?:[A-Z][\w&.'’-]*|of|and|&)){0,4})"
 _PUBLICATION = [
@@ -148,6 +158,11 @@ class Slot:
     day: str | None
     position: float  # where in the question, in words
     span: tuple[int, int] = (0, 0)  # the words naming the publisher, so they are not linked as entities
+    days: tuple[str, ...] = ()  # a range of days ("between Nov 15 and Nov 22", "in November") instead of one
+
+    @property
+    def when(self) -> str:
+        return self.day or (f"{self.days[0]} to {self.days[-1]}" if self.days else "")
 
 
 def _fold(text: str) -> str:
@@ -286,25 +301,60 @@ class GraphRetriever:
                 self.sentences.extend(split_sentences(body))
                 self.sentences_of[article] = list(range(first, len(self.sentences)))
             self.sentence_bm25 = BM25(self.sentences)
+
+            # How many reports name each entity, from the MENTIONS edges, a batch of articles at a time
+            # (HydraDB ends a query after 30 seconds, so the whole graph is not read in one).
+            self.entity_reports: Counter = Counter()
+            for i in range(0, len(self.article_ids), 60):
+                rows = await self.cypher(
+                    "MATCH (a:Article)-[r:RELATES]->(e:Entity) WHERE a.id IN $ids AND r.etype = 'MENTIONS' "
+                    "AND r.is_current = true RETURN e.sid AS entity",
+                    ids=[self.key(a) for a in self.article_ids[i : i + 60]],
+                )
+                self.entity_reports.update(row["entity"] for row in rows)
+
+            # What the archive covers, and which lower-case words are ordinary in it: a question typed
+            # without capitals can then still name a publisher ("techcrunch") or an entity ("openai").
+            days = sorted(meta["date"] for meta in self.articles.values() if meta["date"])
+            self.first_day = date.fromisoformat(days[0]) if days else date.today()
+            self.last_day = date.fromisoformat(days[-1]) if days else date.today()
+            lower = Counter()
+            for text in self.article_text.values():
+                lower.update(re.findall(r"(?<![A-Za-z0-9])[a-z][a-z0-9'’-]+", text))
+            self.common_lower = {word for word, n in lower.items() if n >= 5}
+            everything = "\n".join(self.article_text.values())
+            self.ordinary_aliases = {
+                alias
+                for alias in self.publisher_aliases
+                if len(re.findall(r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])", everything)) >= 3
+            }
             self.loaded = True
 
     # ---- reading the question --------------------------------------------------------
 
     def publisher_mentions(self, query: str, spans: list[tuple[int, int]]) -> list[tuple[int, int, frozenset[str]]]:
         """Each place the question names a publisher: (first word, word after the last, Publisher nodes it can mean)."""
-        text = query.lower()
+        text = lowered = query.lower()
         found = []
+        maybe = []  # lower-case mentions of a publisher whose name is also an ordinary word
         for alias in self.alias_order:
             pattern = re.compile(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])")
             for match in pattern.finditer(text):
                 original = query[match.start() : match.end()]
                 first = next((c for c in original if c.isalnum()), "")
-                if first.islower():
-                    continue  # "fortune" the noun, not Fortune the magazine
-                text = text[: match.start()] + " " * (match.end() - match.start()) + text[match.end() :]
                 start = int(self._word_at(spans, match.start()))
                 end = max(start + 1, int(self._word_at(spans, match.end())))
-                found.append((start, end, frozenset(self.publisher_aliases[alias])))
+                mention = (start, end, frozenset(self.publisher_aliases[alias]))
+                if first.islower() and alias in self.ordinary_aliases:
+                    # "fortune" the noun, not Fortune the magazine, unless the words around say so.
+                    if not (_CUE_BEFORE.search(lowered[: match.start()]) or _CUE_AFTER.match(lowered[match.end() :])):
+                        maybe.append(mention)
+                        continue
+                text = text[: match.start()] + " " * (match.end() - match.start()) + text[match.end() :]
+                found.append(mention)
+        # A question typed with no capitals that already names one publisher: the other is one too.
+        if found and not any(c.isupper() for c in query):
+            found += [m for m in maybe if not any(m[0] < f[1] and f[0] < m[1] for f in found)]
         return sorted(found, key=lambda m: m[0])
 
     @staticmethod
@@ -327,7 +377,7 @@ class GraphRetriever:
         blocks = []
         for index, slot in enumerate(slots):
             where = " or ".join(sorted(self.publisher_names[p] for p in slot.publishers)) if slot.publishers else "any publisher"
-            when = f", published on {slot.day}" if slot.day else ""
+            when = f", published on {slot.day}" if slot.day else f", published from {slot.when}" if slot.days else ""
             lines = [f"Reference {letters[index]}: a report from {where}{when}", f"Candidates for {letters[index]}:"]
             for n, article in enumerate(shortlist[index], 1):
                 meta = self.articles[article]
@@ -360,16 +410,22 @@ class GraphRetriever:
             self._names[key] = [f for f in self.entity_forms.get(entity, []) if f in text and occurrences(text, [f])]
         return self._names[key]
 
-    def link_entities(self, tokens: list[str]) -> list[tuple[str, float]]:
-        """Entities the question names, longest name first, as (entity id, word position)."""
+    def link_entities(self, tokens: list[str], relaxed: bool = False) -> list[tuple[str, float]]:
+        """Entities the question names, longest name first, as (entity id, word position).
+
+        A one-word name must be capitalised. In a question typed entirely in lower case
+        (`relaxed`) it may instead be any word the archive does not use as an ordinary word.
+        """
         folded = [_fold(re.sub(r"['’]s$", "", t)) for t in tokens]
         linked: list[tuple[str, float]] = []
         i = 0
         while i < len(tokens):
             match = None
             for size in range(min(6, len(tokens) - i), 0, -1):
-                if size == 1 and (not tokens[i][0].isupper() or folded[i] in _NOT_A_NAME or len(folded[i]) < 3):
-                    continue
+                if size == 1:
+                    plain = relaxed and len(folded[i]) >= 4 and tokens[i].lower() not in self.common_lower
+                    if not (tokens[i][0].isupper() or plain) or folded[i] in _NOT_A_NAME or len(folded[i]) < 3:
+                        continue
                 ids = self.name_index.get(" ".join(f for f in folded[i : i + size] if f))
                 if ids:
                     match = (size, ids)
@@ -402,13 +458,17 @@ class GraphRetriever:
         """One slot per report the question refers to: a publisher mention, with its date when one is given."""
         opt = self.options
         mentions = self.publisher_mentions(query, spans) if opt.use_publishers else []
-        dates = []
+        dates: list[tuple[float, tuple[str, ...]]] = []
         if opt.use_days:
-            for match in _DATE.finditer(query):
-                month, day, year = match.groups()
-                dates.append((self._word_at(spans, match.start()), f"{int(year):04d}-{MONTHS[month.lower()]:02d}-{int(day):02d}"))
-        attached: dict[int, list[tuple[float, str]]] = defaultdict(list)
-        loose: list[tuple[float, str]] = []
+            for m in find_dates(query, self.first_day, self.last_day):
+                written_year = re.search(r"\d{4}", query[m.start : m.end]) is not None
+                before = " ".join(query[: m.start].lower().split()[-6:])
+                cued = _DATED_BEFORE.search(before) is not None or _DATED_AFTER.match(query[m.end :].lower()) is not None
+                if mentions and not (written_year or cued):
+                    continue  # an event's date, not a report's: left to the text match
+                dates.append((self._word_at(spans, m.start), m.days))
+        attached: dict[int, list[tuple[float, tuple[str, ...]]]] = defaultdict(list)
+        loose: list[tuple[float, tuple[str, ...]]] = []
         for position, day in dates:
             before = [i for i, m in enumerate(mentions) if m[0] <= position]
             if before and position - mentions[before[-1]][0] <= 30:
@@ -422,15 +482,20 @@ class GraphRetriever:
         for i, (start, end, publishers) in enumerate(mentions):
             if attached[i]:
                 many = len(attached[i]) > 1
-                for date_position, day in attached[i]:
-                    slots.append(Slot(publishers, day, date_position if many else float(start), (start, end)))
+                for date_position, days in attached[i]:
+                    slots.append(self._slot(publishers, days, date_position if many else float(start), (start, end)))
             else:
                 slots.append(Slot(publishers, None, float(start), (start, end)))
-        slots += [Slot(None, day, position) for position, day in loose]
+        slots += [self._slot(None, days, position, (0, 0)) for position, days in loose]
         return slots[:5]
 
     @staticmethod
-    def clause_owners(query: str, spans: list[tuple[int, int]], slots: list[Slot]) -> list[set[int]]:
+    def _slot(publishers: frozenset[str] | None, days: tuple[str, ...], position: float, span: tuple[int, int]) -> Slot:
+        if len(days) == 1:
+            return Slot(publishers, days[0], position, span)
+        return Slot(publishers, None, position, span, days)
+
+    def clause_owners(self, query: str, spans: list[tuple[int, int]], slots: list[Slot]) -> list[set[int]]:
         """For every word of the question, the slots it describes.
 
         The question is cut into clauses at commas and at words such as "while" or "and the".
@@ -438,7 +503,7 @@ class GraphRetriever:
         clause after it when that one opens with "according to" or "as reported by" (the
         description came first), and otherwise the clause before it.
         """
-        protected = [(m.start(), m.end()) for m in _DATE.finditer(query)]
+        protected = [(m.start, m.end) for m in find_dates(query, self.first_day, self.last_day)]
         cuts = [0]
         for match in _CLAUSE_BREAK.finditer(query):
             if not any(a <= match.start() < b for a, b in protected):
@@ -481,7 +546,8 @@ class GraphRetriever:
         slots = self.slots(query, spans)
         owners = self.clause_owners(query, spans, slots) if slots else []
         named = {i for slot in slots for i in range(*slot.span)}  # words that name a publisher
-        linked = [(e, p) for e, p in self.link_entities(tokens) if int(p) not in named] if opt.use_entities else []
+        relaxed = not any(c.isupper() for c in query)  # typed without capitals
+        linked = [(e, p) for e, p in self.link_entities(tokens, relaxed) if int(p) not in named] if opt.use_entities else []
 
         # Hop 1: Publisher <-PUBLISHED_BY- Article and Day <-PUBLISHED_ON- Article.
         publisher_articles: dict[str, set[str]] = defaultdict(set)
@@ -496,7 +562,7 @@ class GraphRetriever:
                 publisher_articles[row["publisher"]].add(row["article"])
             trace["hops"].append({"hop": "Publisher ← PUBLISHED_BY ← Article", "what": "reports by the publishers named", "from": len(publisher_ids), "reached": len(rows), "ms": self.last_ms})
         day_articles: dict[str, set[str]] = defaultdict(set)
-        days = sorted({d for slot in slots if slot.day for d in _near(slot.day)})
+        days = sorted({d for slot in slots if slot.day for d in _near(slot.day)} | {d for slot in slots for d in slot.days})
         if days:
             rows = await self.cypher(
                 "MATCH (d:Day)<-[r:RELATES]-(a:Article) WHERE d.id IN $ids AND r.etype = 'PUBLISHED_ON' "
@@ -550,6 +616,9 @@ class GraphRetriever:
                 exact = pool & day_articles[slot.day]
                 near = pool & set().union(*(day_articles[d] for d in _near(slot.day)))
                 pool = exact or near or pool
+            if slot is not None and slot.days:
+                within = pool & set().union(*(day_articles[d] for d in slot.days))
+                pool = within or pool
             if index is not None:
                 pool_sizes[index] = len(pool)
             weights = {term: weight(positions, index) for term, positions in term_positions.items()}
@@ -714,6 +783,7 @@ class GraphRetriever:
                 {
                     "publishers": sorted(self.publisher_names[p] for p in slot.publishers) if slot.publishers else [],
                     "day": slot.day,
+                    "days": [slot.days[0], slot.days[-1]] if slot.days else [],
                     "candidates": pool_sizes.get(i, 0),
                     "articles": [self.articles[a]["id"] for a in chosen if owner[a][0] == i],
                 }

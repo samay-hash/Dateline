@@ -14,9 +14,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .bm25 import BM25
+from dateline.bm25 import BM25
+from dateline.config import ARTIFACTS, EMBED_MODEL
+
 from .chunks import Passage, load_passages
-from .config import ARTIFACTS, EMBED_MODEL
 
 BGE_QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 

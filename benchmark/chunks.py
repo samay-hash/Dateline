@@ -13,8 +13,8 @@ from functools import lru_cache
 
 from selfgraph.extraction import chunk_text
 
-from .config import ARTIFACTS
-from .data import articles_by_id, load_articles
+from dateline.config import ARTIFACTS
+from dateline.data import articles_by_id, load_articles
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ def load_passages(max_tokens: int = 256, overlap_tokens: int = 25) -> list[Passa
     """Chunk every article, cached on disk. 256/25 is the official MultiHop-RAG baseline setting."""
     cache = ARTIFACTS / f"passages-{max_tokens}-{overlap_tokens}.json"
     if cache.exists():
-        return [Passage(**row) for row in json.loads(cache.read_text())]
+        return [Passage(**row) for row in json.loads(cache.read_text(encoding="utf-8"))]
     passages = []
     for article in load_articles():
         for chunk in chunk_text(article.body, max_tokens=max_tokens, overlap_tokens=overlap_tokens):

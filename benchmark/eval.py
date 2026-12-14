@@ -1,11 +1,12 @@
 """Run systems on MultiHop-RAG and report accuracy, cost and latency per question.
 
-    python -m dateline.eval --systems vector,hybrid,graph --split test
-    python -m dateline.eval --systems vector,graph --split dev --limit 100
-    python -m dateline.eval --report-only --split test        # re-score stored answers, no LLM calls
+    python -m benchmark.eval --systems vector,hybrid,graph --split test
+    python -m benchmark.eval --systems vector,graph --split dev --limit 100
+    python -m benchmark.eval --report-only --split test        # re-score stored answers, no LLM calls
+    python -m benchmark.eval --retrieve-only --systems graph   # retrieval metrics only, no LLM calls
 
-Each answered question is appended to results/<run>/<system>.jsonl as it finishes, so an
-interrupted run resumes where it stopped. `--fresh` discards stored answers first.
+Each answered question is appended to benchmark/results/<run>/<system>.jsonl as it finishes, so
+an interrupted run resumes where it stopped. `--fresh` discards that run's stored answers first.
 """
 
 from __future__ import annotations
@@ -18,8 +19,11 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import config, llm, metrics, systems
-from .data import QUESTION_TYPES, Question, select
+from dateline import config, llm
+from dateline.data import QUESTION_TYPES, Question, select
+
+from . import metrics, systems
+from .prompt import build_answer_prompt
 
 INSUFFICIENT = "Insufficient information."
 
@@ -51,17 +55,14 @@ async def answer_one(name: str, retriever: systems.Retriever, question: Question
     }
     if retrieve_only:
         return record
-    if retrieval.direct_answer is not None:
-        prediction, in_tok, out_tok, llm_s, stop = retrieval.direct_answer, 0, 0, 0.0, "graph"
-    else:
-        result = await llm.complete(llm.build_answer_prompt(question.query, retrieval.passages))
-        prediction, in_tok, out_tok, llm_s, stop = (
-            result.text,
-            result.input_tokens,
-            result.output_tokens,
-            result.seconds,
-            result.stop_reason,
-        )
+    result = await llm.complete(build_answer_prompt(question.query, retrieval.passages))
+    prediction, in_tok, out_tok, llm_s, stop = (
+        result.text,
+        result.input_tokens,
+        result.output_tokens,
+        result.seconds,
+        result.stop_reason,
+    )
     extra_in = retrieval.trace.get("llm_input_tokens", 0)
     extra_out = retrieval.trace.get("llm_output_tokens", 0)
     record.update(
@@ -83,7 +84,7 @@ async def answer_one(name: str, retriever: systems.Retriever, question: Question
 async def run_system(name: str, questions: list[Question], out: Path, retrieve_only: bool) -> list[dict]:
     done: dict[str, dict] = {}
     if out.exists():
-        for line in out.read_text().splitlines():
+        for line in out.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
             done[row["id"]] = row
     todo = [q for q in questions if q.id not in done]
@@ -92,7 +93,7 @@ async def run_system(name: str, questions: list[Question], out: Path, retrieve_o
         gate = asyncio.Semaphore(config.CONCURRENCY)
         started = time.perf_counter()
         finished = 0
-        with out.open("a") as sink:
+        with out.open("a", encoding="utf-8") as sink:
 
             async def work(question: Question) -> None:
                 nonlocal finished
@@ -110,6 +111,12 @@ async def run_system(name: str, questions: list[Question], out: Path, retrieve_o
                     print(f"  {name}: {finished}/{len(todo)} in {time.perf_counter() - started:.0f}s", file=sys.stderr)
 
             await asyncio.gather(*(work(q) for q in todo))
+        if finished < len(todo):
+            print(
+                f"  WARNING {name}: {len(todo) - finished} of {len(todo)} questions failed and are not in the "
+                "report. Run the same command again to retry only those.",
+                file=sys.stderr,
+            )
     return [done[q.id] for q in questions if q.id in done]
 
 
@@ -235,7 +242,7 @@ def main() -> None:
             if args.fresh and out.exists() and not args.report_only:
                 out.unlink()
             if args.report_only:
-                rows = [json.loads(line) for line in out.read_text().splitlines()] if out.exists() else []
+                rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()] if out.exists() else []
                 wanted = {q.id for q in questions}
                 results[name] = [r for r in rows if r["id"] in wanted]
             else:

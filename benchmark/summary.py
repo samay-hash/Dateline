@@ -1,6 +1,6 @@
 """Write results/summary.json, the benchmark figures the web app and the README show.
 
-    python -m dateline.summary
+    python -m benchmark.summary
 
 Reads the stored per-question answers of the test-split runs, one per answer model, and
 re-scores them. Calls nothing.
@@ -11,8 +11,10 @@ from __future__ import annotations
 import argparse
 import json
 
-from . import config, metrics
-from .data import QUESTION_TYPES
+from dateline import config
+from dateline.data import QUESTION_TYPES
+
+from . import metrics
 from .eval import summarize
 
 LABELS = {
@@ -39,7 +41,7 @@ def tier(model: str, title: str, metric: str, baseline: str) -> dict | None:
     run_dir = config.RESULTS / f"test-{model}"
     rows = {}
     for path in sorted(run_dir.glob("*.jsonl")):
-        loaded = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        loaded = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         if loaded and "prediction" in loaded[0]:
             rows[path.stem] = loaded
     if OURS not in rows or baseline not in rows:

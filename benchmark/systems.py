@@ -1,31 +1,16 @@
 """The systems under test. Each turns a question into the passages the LLM will read.
 
-Every system feeds the same LLM through the same prompt (`llm.build_answer_prompt`), so a
+Every system feeds the same LLM through the same prompt (`benchmark.prompt.build_answer_prompt`), so a
 difference in accuracy comes from retrieval alone.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable
 
-from .data import Question, articles_by_id
-
-
-@dataclass
-class Retrieval:
-    passages: list[str]  # rendered text, in the order the LLM reads it
-    passage_ids: list[str] = field(default_factory=list)
-    article_ids: list[str] = field(default_factory=list)
-    seconds: float = 0.0
-    # Set when the system can answer without the LLM (the graph proves the question
-    # names something the corpus does not hold).
-    direct_answer: str | None = None
-    trace: dict = field(default_factory=dict)  # path and graph records, shown in the app
-
-
-Retriever = Callable[[Question], Awaitable[Retrieval]]
+from dateline.data import Question, articles_by_id
+from dateline.retrieval import Retrieval, Retriever
 
 
 def _timed(fn: Callable[[Question], Retrieval]) -> Retriever:
@@ -66,7 +51,8 @@ def hybrid_system(k: int = 10, max_tokens: int = 256, overlap_tokens: int = 25) 
 
 def bm25_system(k: int = 10, max_tokens: int = 256, overlap_tokens: int = 25) -> Retriever:
     """Keyword baseline: BM25 top-k over the same chunks, no embeddings."""
-    from .bm25 import BM25
+    from dateline.bm25 import BM25
+
     from .chunks import load_passages
 
     passages = load_passages(max_tokens, overlap_tokens)
@@ -103,7 +89,7 @@ def build(name: str) -> Retriever:
     if name == "oracle":
         return oracle_system()
     if name.startswith("graph"):
-        from .graph_retrieve import graph_system
+        from dateline.graph_retrieve import graph_system
 
         return graph_system(name)
     raise ValueError(f"unknown system: {name}")

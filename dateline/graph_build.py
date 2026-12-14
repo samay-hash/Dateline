@@ -4,6 +4,9 @@
     python -m dateline.graph_build --limit 20      # the first 20, oldest first
     python -m dateline.graph_build --from-cache    # rebuild from saved extractions, no LLM calls
 
+With --from-cache the saved extractions first go through `dateline.repair`, which gives every
+entity back the identity the article text shows, so SelfGraph's alias merges are not replayed.
+
 For each article, oldest first:
   1. `insert.text` stores the body as quotable passages and extracts its entities and the
      facts between them (SelfGraph's LLM extraction, or the saved extraction with --from-cache).
@@ -28,8 +31,9 @@ from . import config
 from .data import Article, load_articles
 from .graph_store import open_graph
 from .names import occurrences
+from .repair import load_repaired
 
-EXTRACTION_DIR = config.ROOT / "graph_cache" / "extraction"  # committed, so the graph rebuilds without LLM cost
+EXTRACTION_DIR = config.EXTRACTION_DIR  # committed, so the graph rebuilds without LLM cost
 PROGRESS = config.ARTIFACTS / f"graph-progress-{config.NAMESPACE}.jsonl"  # which articles this namespace already holds
 STRUCTURAL_TYPES = {"article", "day", "thing"}
 ABOUT_LIMIT = 8
@@ -44,8 +48,9 @@ def structure_facts(article: Article, entities: list[dict]) -> dict:
     body, title = article.body, article.title
     node = article_node_id(article.id)
     mentioned = [e for e in entities if e["type"].lower() not in STRUCTURAL_TYPES]
-    counts = {e["id"]: occurrences(body, [e["name"], *e.get("aliases", [])]) for e in mentioned}
-    in_title = {e["id"] for e in mentioned if occurrences(title, [e["name"], *e.get("aliases", [])])}
+    forms = {e["id"]: [e["name"], *e.get("forms", e.get("aliases", []))] for e in mentioned}
+    counts = {e["id"]: occurrences(body, forms[e["id"]]) for e in mentioned}
+    in_title = {e["id"] for e in mentioned if occurrences(title, forms[e["id"]])}
     ranked = sorted(mentioned, key=lambda e: (e["id"] not in in_title, -counts[e["id"]], e["id"]))
     about = {e["id"] for e in ranked[:ABOUT_LIMIT] if e["id"] in in_title or counts[e["id"]] >= 3}
     relations = [
@@ -87,7 +92,7 @@ def structure_facts(article: Article, entities: list[dict]) -> dict:
     }
 
 
-async def ingest(graph, article: Article, from_cache: bool) -> dict:
+async def ingest(graph, article: Article, from_cache: bool, repaired: dict[str, dict] | None = None) -> dict:
     started = time.perf_counter()
     cache = EXTRACTION_DIR / f"{article.id}.json"
     metadata = {
@@ -98,7 +103,7 @@ async def ingest(graph, article: Article, from_cache: bool) -> dict:
         "url": article.url,
     }
     if from_cache:
-        saved = json.loads(cache.read_text())
+        saved = repaired[article.id] if repaired is not None else json.loads(cache.read_text(encoding="utf-8"))
         facts = {
             "entities": [{k: e[k] for k in ("id", "type", "name", "aliases") if e.get(k)} for e in saved["entities"]],
             "relations": saved["relations"],
@@ -142,7 +147,7 @@ async def build(limit: int | None, from_cache: bool, workers: int) -> None:
     EXTRACTION_DIR.mkdir(parents=True, exist_ok=True)
     done = set()
     if PROGRESS.exists():
-        done = {json.loads(line)["article_id"] for line in PROGRESS.read_text().splitlines() if line.strip()}
+        done = {json.loads(line)["article_id"] for line in PROGRESS.read_text(encoding="utf-8").splitlines() if line.strip()}
     articles = sorted(load_articles(), key=lambda a: (a.published_at, a.id))
     if limit:
         articles = articles[:limit]
@@ -156,8 +161,9 @@ async def build(limit: int | None, from_cache: bool, workers: int) -> None:
     for article in todo:
         queue.put_nowait(article)
 
+    repaired = load_repaired() if from_cache else None
     async with open_graph(llm=not from_cache) as graph:
-        with PROGRESS.open("a") as sink:
+        with PROGRESS.open("a", encoding="utf-8") as sink:
 
             async def worker() -> None:
                 nonlocal finished
@@ -168,7 +174,7 @@ async def build(limit: int | None, from_cache: bool, workers: int) -> None:
                         return
                     for attempt in range(3):
                         try:
-                            row = await ingest(graph, article, from_cache)
+                            row = await ingest(graph, article, from_cache, repaired)
                             break
                         except Exception as exc:  # noqa: BLE001 - keep the build going, report at the end
                             print(f"  ! {article.id} attempt {attempt + 1}: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr)
@@ -204,7 +210,7 @@ async def restructure() -> None:
     retired = added = 0
     async with open_graph() as graph:
         for n, path in enumerate(sorted(EXTRACTION_DIR.glob("*.json")), 1):
-            saved = json.loads(path.read_text())
+            saved = json.loads(path.read_text(encoding="utf-8"))
             article = articles[saved["article_id"]]
             node = article_node_id(article.id)
             wanted = {r["to_entity"] for r in structure_facts(article, saved["entities"])["relations"] if r["type"] == "ABOUT"}

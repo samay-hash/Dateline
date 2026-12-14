@@ -19,9 +19,11 @@ artifacts/
 deploy/store.tar.gz
 
 # dev-split experiments made while tuning; the reported runs are test-*, ablation-* and dev-claude-*
-results/dev-v*/
-results/*-retrieval/
-results/quick/
+benchmark/results/dev-v*/
+benchmark/results/*-retrieval/
+benchmark/results/quick/
+benchmark/results/rerun-*/
+benchmark/results/check/
 *.egg-info/
 deploy/space/
 

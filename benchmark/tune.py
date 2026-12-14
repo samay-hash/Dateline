@@ -1,6 +1,6 @@
 """Dev-only tuning of the graph retriever's article selection. No LLM calls.
 
-    python -m dateline.tune w_title 0.3,0.5 w_entity 0.5,0.8
+    python -m benchmark.tune w_title 0.3,0.5 w_entity 0.5,0.8
 
 Reports, on the dev split, how often the article ranked first for a slot is a gold article
 ("lead is gold") and how many gold articles and sentences end up quoted.
@@ -10,8 +10,8 @@ import dataclasses
 import itertools
 import sys
 
-from .data import select
-from .graph_retrieve import GraphRetriever, Options
+from dateline.data import select
+from dateline.graph_retrieve import GraphRetriever, Options
 
 
 async def evaluate(retriever: GraphRetriever, options: Options, questions) -> dict:

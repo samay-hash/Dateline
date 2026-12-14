@@ -18,7 +18,8 @@ GENERIC = frozenset(
     department ministry board committee report study deal agreement conflict war election event conference product
     device phone laptop car plan program programme project bill law act administration association authority
     council commission corporation inc ltd llc co season series tournament championship match fight race
-    president ceo minister judge coach player players fans users customers""".split()
+    president ceo minister judge coach player players fans users customers
+    he she him her his hers they them their it its we our you your location friend""".split()
 )
 
 

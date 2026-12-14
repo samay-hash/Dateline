@@ -5,7 +5,10 @@
 .hydradb
 artifacts
 data
-results/*
-!results/summary.json
+benchmark/results/*
+!benchmark/results/summary.json
+notes
+docs
+deploy/space
 __pycache__
 *.pyc
