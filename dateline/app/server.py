@@ -533,8 +533,8 @@ async def profile(entity: str) -> dict:
     words = lambda name: set(re.findall(r"[a-z0-9]+", name.lower()))  # noqa: E731
     for other in ranked:
         named = [a for a in together[other] if graph.names(other, a)]
-        if any(words(graph.entity_names[other]) < words(c["name"]) for c in company):
-            continue  # "Singh" beside "Nishad Singh": the short form of a name already listed
+        if any(words(graph.entity_names[other]) <= words(c["name"]) for c in company):
+            continue  # "Singh" beside "Nishad Singh", or a second node with a name already listed
         if len(named) >= 2 or (named and len(reports) < 4):
             strong = sum(together[other][a] and reports[a] for a in named)
             company.append({**_node(graph, other), "reports": len(named), "strong": strong})
