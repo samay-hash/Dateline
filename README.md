@@ -257,8 +257,8 @@ passages) on a laptop:
 
 - **Alias merges.** The default resolver merges entities that share a generic alias: Uber,
   Boeing and Tesla became one node with Alameda Research because each was called "the
-  company". A three-line reproduction and a proposed fix are in
-  [docs/selfgraph-issue-alias-merge.md](docs/selfgraph-issue-alias-merge.md). We work around
+  company". Reported as [hydra-db/selfgraph#1467](https://github.com/hydra-db/selfgraph/issues/1467),
+  with a reproduction that needs no model and a proposed fix. We work around
   it on the read side in [dateline/names.py](dateline/names.py).
 - **`search` and `retrieve` per query.** Entity seeding took 2.6 s a query at this size and
   passage search reads every chunk each time, so we link entities and rank passages in

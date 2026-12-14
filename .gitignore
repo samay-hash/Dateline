@@ -24,3 +24,6 @@ results/*-retrieval/
 results/quick/
 *.egg-info/
 deploy/space/
+
+# presenter notes, kept local
+notes/
