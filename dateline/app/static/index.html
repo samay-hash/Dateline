@@ -216,6 +216,7 @@ body.answered .try p.scope { display: none; }
 
 /* ---- Benchmark ---- */
 h3.tier { font-size: 18px; letter-spacing: -0.01em; margin: 26px 0 8px; }
+.bench-note { max-width: 78ch; color: var(--muted); font-size: 13.5px; margin: 0 0 4px; }
 table { border-collapse: collapse; width: 100%; background: var(--sheet); border-radius: 10px; overflow: hidden; font-size: 14.5px; }
 th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
 th { font-weight: 600; color: var(--muted); font-size: 13.5px; }
@@ -812,6 +813,7 @@ async function loadBenchmark() {
   const box = $("bench");
   if (!data.tiers || !data.tiers.length) { box.append(el("p", {}, "No benchmark run has been published with this build yet.")); return; }
   $("bench-intro").textContent = `${data.tiers[0].questions.toLocaleString()} held-out questions from MultiHop-RAG over the same 609 reports. Within each table every system answers with the same model and the same prompt. Only the way passages are found differs.`;
+  if (data.note) box.append(el("p", { class: "bench-note" }, data.note));
   data.tiers.forEach((tier) => {
     box.append(el("h3", { class: "tier" }, `${tier.title}: ${tier.model}`));
     if (tier.compared_on < tier.questions) box.append(el("p", {}, `The vector RAG run on this model was stopped at ${tier.compared_on.toLocaleString()} questions to limit cost. The bars and the comparison use those questions; on them Dateline scores ${(tier.ours_on_compared * 100).toFixed(1)}%.`));

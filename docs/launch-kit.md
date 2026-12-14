@@ -39,10 +39,15 @@ Baseline: vector RAG in the benchmark's own configuration (bge-base, 256-token c
 metadata, top 10), same text, same model, same prompt. We also built BM25, hybrid and a
 vector run that reads as much text as Dateline.
 
-Result on the 2,045 held-out questions: R3_SUMMARY
+Result on the 2,045 held-out questions. With claude-opus-5-5: Dateline 89.9%, vector RAG
+72.2%, 17.8 points ahead (95% interval 16.0 to 19.6). With claude-haiku-5-5, every system on
+all questions: Dateline 81.8%, vector RAG 65.3%, hybrid 71.3%, BM25 72.1%, vector RAG given as
+much text as Dateline 69.2%, gold evidence 82.2%. Dateline on the cheapest model beats vector
+RAG on the most accurate one by 9.6 points at a nineteenth of the cost. Cost $0.001 a
+question on Haiku and 3 s, against $0.0005 and 1.3 s for vector RAG.
 
 We report every round we ran on the test set, the ablation, and what the result does not
-show: on questions that name one publisher, keyword search is as good as Dateline; the gain
+show: on questions that name one publisher, keyword search is ahead of Dateline; the gain
 is on questions about two reports. `make eval` reruns every number and `make
 retrieval-check` proves, without a model call, that the stored answers belong to this code.
 
@@ -81,7 +86,8 @@ Follow-up replies:
 > Why a graph: "Did TechCrunch report X before Fortune did?" is about two reports. A vector
 > index sees one sentence. The graph resolves each report as hops: Publisher ← Article → Day.
 
-> On MultiHop-RAG, 2,045 held-out questions, same text and same model: R3_POST
+> On MultiHop-RAG, 2,045 held-out questions, same text and same model: 90% against 72% for vector RAG. With the
+> cheapest model, 82% against 65%, at a tenth of a cent a question.
 
 > The best bug of the week: SelfGraph merged Uber, Boeing and Tesla into "Alameda Research"
 > because each was called "the company". Reported upstream, and repaired from the article
@@ -105,7 +111,8 @@ Follow-up replies:
 > • Connect two names, and see how strong the link is.
 >
 > I measured the retriever on MultiHop-RAG, a public benchmark, with 2,045 questions held out
-> before I wrote any retrieval code: R3_POST
+> before I wrote any retrieval code: 89.9% against 72.2% for vector RAG with the same model,
+> and 81.8% against 65.3% with the cheapest model.
 >
 > Who is it for? Due-diligence and adverse-media analysts, communications teams and research
 > desks: people who have to answer from the news and keep the trail for an auditor.

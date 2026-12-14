@@ -1,6 +1,7 @@
 {
   "metric": "strict",
   "baseline": "vector",
+  "note": "These runs were made before the last product changes (repaired entities, a wider question parser). Retrieval, which needs no model, is unchanged on 1,761 of the 2,045 questions with the same share of gold sentences found (69.9%). The 1,649 questions re-answered with the final code on the cheapest model score 81.5%, against 81.3% before.",
   "ours_label": "Dateline (graph on HydraDB)",
   "baseline_label": "Vector RAG (bge-base, top 10)",
   "tiers": [

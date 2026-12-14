@@ -79,15 +79,17 @@ I only use hops that seek by key. I also have an 8 GB laptop, and HydraDB's cach
 "The benchmark is MultiHop-RAG: 609 news reports and 2,556 questions with gold answers. It
 has no test split, so I split it by a hash before writing retrieval code: 511 questions to
 tune on, 2,045 held out. Every system gets the same text, the same model and the same prompt.
-With the cheapest model, Dateline scores R3_HAIKU and vector RAG scores 65.3. I also gave
+With the cheapest model, Dateline scores 81.8 and vector RAG scores 65.3. I also gave
 vector RAG as much text as Dateline reads: it reached 69. With the most accurate model,
-Dateline scores R3_OPUS and vector RAG 72.2. I report every round I ran on the test set, and
-`make eval` reruns all of it."
+Dateline scores 89.9 and vector RAG 72.2. These numbers are from before my last product
+changes. I did not pay to rerun everything, so I checked it two cheaper ways: retrieval is
+the same on 1,761 of the 2,045 questions, and on the 1,649 questions I did re-answer, the
+final code scores 81.5 against 81.3 before. I report every round I ran on the test set."
 
 **11. What it does not show (25 s). `benchmark/README.md`, the limits.**
 "Two honest points. The benchmark's questions name their publishers, so the publisher and
 date hops do most of the work there. And on questions that name only one publisher, keyword
-search is as good as Dateline. The gain is on questions about two reports."
+search is ahead of Dateline. The gain is on questions about two reports."
 
 **12. Who it is for (20 s). Screen tab.**
 "Dateline is for analysts who must answer from the news and show the trail: due-diligence
@@ -104,5 +106,5 @@ captions; do not use a generated voice.
 | 5 to 13 | The answer appears: "Yes", the two dates, the source numbers | "Get the answer, the reports, and the dates." |
 | 13 to 18 | Click a source number; the passage lights up | "Every sentence cites its source. Every citation is checked." |
 | 18 to 27 | Screen tab, click Binance; scroll the facts | "Screen a name: every report, every fact, with the sentence it came from." |
-| 27 to 34 | Benchmark tab, the bars | "On a public benchmark: R3_OPUS, against 72% for vector RAG." |
+| 27 to 34 | Benchmark tab, the bars | "On a public benchmark: 90%, against 72% for vector RAG." |
 | 34 to 40 | The Dateline name and the link | "Dateline. Built on HydraDB with SelfGraph." |

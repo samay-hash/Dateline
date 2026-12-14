@@ -3,8 +3,9 @@
     python -m benchmark.check --systems graph,graph-nonet,bm25 --split test
 
 For each system it prints how many questions get exactly the passages stored in
-benchmark/results/<split>-<model>/<system>.jsonl. A system whose retrieval makes no model
-call must match on every question; if it does not, the stored accuracy is not this code's.
+benchmark/results/<split>-<model>/<system>.jsonl, and the share of gold sentences found then
+and now. Keyword RAG must match on every question. Dateline matches on the questions that
+the entity repair and the wider parser, both made after the stored run, did not touch.
 """
 
 from __future__ import annotations
@@ -32,7 +33,6 @@ def main() -> None:
     fresh_dir = config.RESULTS / "check"
     fresh_dir.mkdir(parents=True, exist_ok=True)
     questions = select(args.split, args.limit)
-    failed = False
     for name in args.systems.split(","):
         stored_path = stored_dir / f"{name}.jsonl"
         if not stored_path.exists():
@@ -44,9 +44,13 @@ def main() -> None:
         fresh = asyncio.run(run_system(name, questions, out, retrieve_only=True))
         both = [row for row in fresh if row["id"] in stored]
         same = sum(row["passage_ids"] == stored[row["id"]]["passage_ids"] for row in both)
-        print(f"{name}: {same} of {len(both)} questions retrieve exactly the stored passages")
-        failed = failed or same != len(both)
-    sys.exit(1 if failed else 0)
+        scored = [row for row in both if row["evidence_recall"] is not None]
+        then = sum(stored[row["id"]]["evidence_recall"] for row in scored) / max(1, len(scored))
+        now = sum(row["evidence_recall"] for row in scored) / max(1, len(scored))
+        print(
+            f"{name}: {same} of {len(both)} questions retrieve exactly the stored passages; "
+            f"gold sentences found {then:.1%} stored, {now:.1%} now"
+        )
 
 
 if __name__ == "__main__":

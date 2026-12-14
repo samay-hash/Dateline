@@ -141,7 +141,22 @@ The retriever is measured on [MultiHop-RAG](https://github.com/yixuantt/MultiHop
 held-out questions over the same 609 reports, against vector, keyword and hybrid RAG with
 the same text, the same model and the same prompt.
 
-<!-- RESULTS -->
+| Answer model | Dateline | Vector RAG | Best other baseline |
+|---|---|---|---|
+| Most accurate (`claude-opus-5-5`) | **89.9%** | 72.2% | not run on this model |
+| Cheapest (`claude-haiku-5-5`) | **81.8%** | 65.3% | 72.1% (keyword search) |
+
+Dateline is 17.8 points ahead of vector RAG on the first row and 16.5 on the second. Given as
+much text as Dateline reads, vector RAG reaches 69.2%. Handed the gold sentences, the cheapest
+model scores 82.2%, so there is little left for retrieval to find. Dateline with the cheapest
+model beats vector RAG with the most accurate one by 9.6 points at a nineteenth of the cost.
+
+Two things to know. The gain is on questions about two or more reports (79.8% against 66.4%
+for keyword search); on questions that name one publisher, keyword search is ahead (81.6%
+against 76.5%). And these numbers were measured before the entity repair and the wider
+parser. We did not pay to rerun the whole test set: retrieval, which needs no model, is
+unchanged on 1,761 of the 2,045 questions with the same recall, and the 1,649 questions we
+did re-answer with the final code score 81.5% against 81.3% before.
 
 The harness, every stored answer, the protocol, the ablation and what the result does not
 show are in [benchmark/](benchmark/README.md). `make eval` reruns every number.

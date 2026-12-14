@@ -34,6 +34,13 @@ TYPE_LABELS = {
     "null_query": "Not in the archive",
 }
 TIERS = [("claude-opus-5-5", "Most accurate model"), ("claude-haiku-5-5", "Cheapest model")]
+# The stored runs predate the entity repair and the wider question parser. This is what was checked since.
+NOTE = (
+    "These runs were made before the last product changes (repaired entities, a wider question parser). "
+    "Retrieval, which needs no model, is unchanged on 1,761 of the 2,045 questions with the same share of gold "
+    "sentences found (69.9%). The 1,649 questions re-answered with the final code on the cheapest model score "
+    "81.5%, against 81.3% before."
+)
 OURS = "graph-resolve"
 
 
@@ -107,6 +114,7 @@ def main() -> None:
     out = {
         "metric": args.metric,
         "baseline": args.baseline,
+        "note": NOTE,
         "ours_label": LABELS[OURS],
         "baseline_label": LABELS[args.baseline],
         "tiers": tiers,
