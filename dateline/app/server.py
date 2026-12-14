@@ -584,7 +584,8 @@ async def healthz() -> dict:
 
 @app.get("/")
 async def index() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
+    # Always fetch the page fresh, so a visitor never sees an old version after an update.
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
