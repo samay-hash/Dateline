@@ -134,8 +134,8 @@ body.answered .try p.scope { display: none; }
 .report blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 6px 0 0 24px; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 76ch; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .report.open blockquote { display: block; }
 .report.flash { background: var(--route-soft); box-shadow: 0 0 0 8px var(--route-soft); border-radius: 4px; transition: background .2s; }
-.try p.second { margin-top: 10px; }
-.try .bench button { font-weight: 500; color: var(--muted); }
+.try .examples { display: grid; gap: 6px; }
+.try .examples button { text-align: left; font-weight: 500; font-size: 14px; border-radius: 6px; padding: 7px 12px; line-height: 1.35; }
 .report .toggle { font-size: 13px; font-weight: 600; color: var(--route); background: none; border: 0; padding: 5px 0 0; margin-left: 24px; cursor: pointer; }
 
 .before h2 { font-size: 20px; letter-spacing: -0.01em; color: var(--ink); font-weight: 700; margin: 0 0 4px; }
@@ -275,11 +275,9 @@ footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rul
         <label class="options"><input type="checkbox" id="compare" checked> Also answer without the graph, to compare</label>
 
         <div class="try">
-          <p>Try a question:</p>
-          <div id="examples"></div>
-          <p class="second">Or one from the MultiHop-RAG benchmark:</p>
-          <div id="bench-examples" class="bench"></div>
-          <p class="scope">This archive holds 609 reports from 49 publishers, 26 September to 25 December 2023. It is the corpus of the public MultiHop-RAG benchmark, so answers can be checked. The same pipeline builds the graph from any dated, attributed news feed.</p>
+          <p>Try one of these, or type your own:</p>
+          <div id="examples" class="examples"></div>
+          <p class="scope">The archive: 609 news reports from 49 publishers, such as TechCrunch, The Verge, Fortune and the BBC, published between 26 September and 25 December 2023.</p>
         </div>
         <div class="note" id="error" role="alert"></div>
 
@@ -403,18 +401,13 @@ const insufficient = (text) => /insufficient|^not enough in the archive/i.test(t
 const relation = (type) => type.replace(/_/g, " ").toLowerCase().replace(/\b(ceo|cto|cfo|coo|ai|us|uk|eu|ipo|nfl|nba|mlb|ufc|fbi|sec|doj|ftc)\b/g, (m) => m.toUpperCase());
 
 const EXAMPLES = [
-  ["Which outlet reported first", "Did TechCrunch report on Sam Altman's firing before Fortune did?"],
-  ["What one outlet reported", "What did The Verge report about the Epic v. Google trial?"],
-  ["Coverage over a week", "How did coverage of OpenAI change between November 17 and November 22, 2023?"],
-  ["Typed in a hurry", "who is sam bankman-fried and what is he accused of"],
-  ["Not in the archive", "What did CNET report about the iPhone 16 launch?"],
+  "Did TechCrunch report on Sam Altman's firing before Fortune did?",
+  "What has been reported about Taylor Swift and Travis Kelce?",
+  "what did the verge say about sam bankman-fried's trial",
+  "Why did Changpeng Zhao step down from Binance?",
+  "What did CNET report about the iPhone 16 launch?",
 ];
-const BENCH_EXAMPLES = [
-  ["Two reports compared", "Does the TechCrunch article suggest that Sam Altman is involved in a new venture, while the Fortune article discusses the roles of Matt Huang and Gary Wang in the context of venture capital and FTX, without indicating any new venture involvement for them?"],
-  ["Who links two reports", "Which individual is implicated in both inflating the value of a Manhattan apartment to a figure not yet achieved in New York City's real estate history, according to 'Fortune', and is also accused of adjusting this apartment's valuation to compensate for a loss in another asset's worth, as reported by 'The Age'?"],
-  ["Two dated reports", "Between the TechCrunch report on Epic Games' antitrust battle with Google published on November 6, 2023, and the TechCrunch report on a news publisher filing a class action antitrust suit against Google published on December 15, 2023, was there consistency in the portrayal of Google's anticompetitive allegations?"],
-];
-const SCREEN_EXAMPLES = ["Sam Bankman-Fried", "Sam Altman", "Binance", "Epic Games", "Taylor Swift"];
+const SCREEN_EXAMPLES = ["Sam Altman", "Elon Musk", "Taylor Swift", "Binance", "Sam Bankman-Fried"];
 
 // ---- tabs ----
 const tabs = ["ask", "screen", "connect", "benchmark"];
@@ -431,11 +424,11 @@ fetch("/api/stats").then((r) => r.json()).then((s) => {
 }).catch(() => {});
 
 // ---- examples ----
-[[EXAMPLES, "examples"], [BENCH_EXAMPLES, "bench-examples"]].forEach(([list, box]) => list.forEach(([kind, text]) => {
-  const b = el("button", { type: "button", title: text }, kind);
+EXAMPLES.forEach((text) => {
+  const b = el("button", { type: "button" }, text);
   b.addEventListener("click", () => { $("question").value = text; $("ask-form").requestSubmit(); });
-  $(box).append(b);
-}));
+  $("examples").append(b);
+});
 
 // A reply that is not JSON (a proxy's error page, a dropped connection) still gets a plain message.
 async function readJson(response, fallback) {
