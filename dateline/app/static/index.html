@@ -167,6 +167,7 @@ body.answered .try p.scope { display: none; }
 .chain .strength.medium { background: #FFF4C2; color: #7A5B00; }
 .chain .strength.weak { background: #FBE7E2; color: var(--stop); }
 .chain .caution { display: block; font-size: 15px; font-weight: 400; color: var(--stop); margin: 6px 0 0; letter-spacing: 0; }
+.chain .caution.soft { color: var(--muted); }
 .chain li.weak { border-left-color: var(--stop); }
 .chain li.medium { border-left-color: #C99A00; }
 .chain .fact { color: var(--muted); margin: 0 0 12px; }
@@ -774,14 +775,17 @@ $("connect-button").addEventListener("click", async () => {
     const steps = $("chain-steps"); steps.replaceChildren();
     const fact = $("chain-fact"); fact.hidden = true;
     if (!data.found) { err.textContent = `No report in this archive names ${data.start.name} and ${data.end.name} together, and no single name links them.`; err.classList.add("on"); return; }
-    const strength = { strong: "Strong link", medium: "Moderate link", weak: "Weak link" }[data.strength] || "";
-    const caution = data.strength === "weak" ? " The names only appear in passing, so treat this as a coincidence, not a relationship." : "";
+    // A chain through a third name is never called strong: no single report names both.
+    const bridge = data.kind === "bridge";
+    const strength = bridge ? "Indirect link" : { strong: "Strong link", medium: "Moderate link", weak: "Weak link" }[data.strength] || "";
+    const caution = data.strength === "weak" ? " The names only appear in passing, so treat this as a coincidence, not a relationship."
+      : bridge ? " Each step is a different report, so this shows a shared topic, not a direct relationship." : "";
     $("chain-verdict").textContent = (data.kind === "same_report"
       ? `${data.start.name} and ${data.end.name} are named together in ${plural(data.reports, "report")}.`
       : `No report names both. The closest link is ${data.bridge.name}.`);
-    const badge = el("span", { class: "strength " + (data.strength || "") }, strength);
+    const badge = el("span", { class: "strength " + (bridge && data.strength !== "weak" ? "medium" : data.strength || "") }, strength);
     $("chain-verdict").prepend(badge);
-    if (caution) $("chain-verdict").append(el("span", { class: "caution" }, caution));
+    if (caution) $("chain-verdict").append(el("span", { class: "caution" + (bridge && data.strength !== "weak" ? " soft" : "") }, caution));
     if ((data.facts || []).length) { fact.hidden = false; fact.replaceChildren(document.createTextNode("Reported, with the sentence in the source: "), el("b", {}, data.facts.map((f) => `${f.from.name} ${relation(f.relation)} ${f.to.name}`).join("; "))); }
     data.links.forEach((link) => {
       const li = el("li");
