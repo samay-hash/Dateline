@@ -69,17 +69,20 @@ about a tenth of a cent a question to run on the cheapest model. Social post: PO
 
 ## X post
 
+Attach the launch video to this post. 255 of 280 characters (X counts any link as 23).
+
 > Ask the news a question. Get the answer, the reports it came from, and when each was
 > published.
 >
-> I built Dateline for the @hydra_db Prove It hackathon: a research desk on HydraDB +
-> SelfGraph. Every sentence cites its source, and every citation is checked.
+> Dateline, built for the @hydra_db Prove It hackathon on HydraDB + SelfGraph. Every
+> sentence cites a source; each citation is checked.
 >
 > LIVE_APP_URL
-> https://github.com/samay-hash/Dateline
 
-Follow-up replies:
+Follow-up replies, each under 280:
 
+> Code, benchmark harness and every stored answer: https://github.com/samay-hash/Dateline
+>
 > It does three things. Ask a question. Screen a name: every report on a person or company,
 > in time order, with the facts reported and the sentence each came from. Connect two names.
 
