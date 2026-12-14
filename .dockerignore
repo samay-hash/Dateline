@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+.env.*
+.hydradb
+artifacts
+data
+results/*
+!results/summary.json
+__pycache__
+*.pyc

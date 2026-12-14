@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dateline: answers from the news, with the path they took</title>
+<meta name="description" content="Ask a question across 609 news reports. Every answer shows the reports it came from, when they were published and how they connect.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EEF1F4;
+  --sheet: #FFFFFF;
+  --ink: #14213D;
+  --muted: #5B6577;
+  --rule: #D5DAE1;
+  --route: #1F4FD8;
+  --route-soft: #E4EBFC;
+  --marker: #FFD84D;
+  --stop: #B93A22;
+  --ui: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --quote: "Source Serif 4", Georgia, serif;
+  --width: 1320px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.45; }
+a { color: var(--route); text-underline-offset: 3px; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--route); outline-offset: 2px; border-radius: 2px; }
+
+.frame { max-width: var(--width); margin: 0 auto; padding: 0 28px; min-height: 100vh; }
+
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0 12px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
+.brand span { background: var(--marker); padding: 0 6px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { font-weight: 600; color: var(--muted); background: none; border: 0; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.holdings { color: var(--muted); font-size: 13.5px; }
+.holdings b { color: var(--ink); font-weight: 600; }
+
+.panel { display: none; padding: 18px 0 0; }
+.panel.on { display: block; }
+
+/* ---- Ask: two columns that fit one screen ---- */
+.ask.on { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); gap: 26px; align-items: start; }
+h1 { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.05; letter-spacing: -0.025em; font-weight: 800; margin: 0 0 8px; }
+.lede { color: var(--muted); margin: 0 0 14px; max-width: 58ch; }
+form.ask-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+textarea { font: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); background: var(--sheet); border: 2px solid var(--ink); border-radius: 6px; padding: 11px 13px; resize: vertical; min-height: 92px; width: 100%; }
+.go { font-weight: 700; font-size: 16px; color: #fff; background: var(--route); border: 0; border-radius: 6px; padding: 0 24px; cursor: pointer; min-height: 48px; }
+.go:disabled { background: var(--muted); cursor: progress; }
+.options { display: flex; align-items: center; gap: 8px; margin: 9px 0 0; color: var(--muted); font-size: 13.5px; }
+body.answered h1 { font-size: 23px; margin-bottom: 10px; }
+body.answered .lede { display: none; }
+body.answered textarea { min-height: 74px; }
+.try { margin: 14px 0 0; }
+.try p { margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
+.try div { display: flex; flex-wrap: wrap; gap: 6px; }
+.try button { font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.try button:hover { border-color: var(--route); color: var(--route); }
+.try p.scope { margin: 12px 0 0; font-size: 13px; max-width: 60ch; }
+body.answered .try p.scope { display: none; }
+
+.trail { margin: 18px 0 0; }
+.trail h2, .card h2 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+.trail ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.trail li { position: relative; padding: 0 0 12px 34px; counter-increment: step; }
+.trail li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; }
+.trail li::after { content: ""; position: absolute; left: 10.5px; top: 24px; bottom: 2px; width: 1px; background: var(--rule); }
+.trail li:last-child::after { display: none; }
+.trail .what { font-weight: 700; }
+.trail .took { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+.trail .detail { color: var(--muted); font-size: 13.5px; margin: 2px 0 0; }
+.trail .detail b { color: var(--ink); font-weight: 600; }
+.trail code { font-family: var(--ui); font-size: 12.5px; background: var(--route-soft); color: var(--ink); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; }
+.chip { font-size: 13px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 2px 8px; }
+.chip.ref { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.chip.link { background: var(--marker); border-color: var(--ink); }
+.chip.miss { border-color: var(--stop); color: var(--stop); }
+.trail.waiting li { opacity: .45; }
+.trail.waiting li.now { opacity: 1; }
+
+.card { background: var(--sheet); border-radius: 10px; padding: 16px 20px; }
+.card + .card { margin-top: 12px; }
+
+.verdict { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.said { font-size: clamp(26px, 3vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.said mark { background: var(--marker); color: inherit; padding: 0 8px; margin-left: -8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.said.stop { font-size: 22px; }
+.said.long { font-size: 19px; line-height: 1.3; letter-spacing: 0; }
+.why { margin: 8px 0 0; font-size: 14px; max-width: 56ch; }
+.said.stop mark { background: none; color: var(--stop); padding: 0; margin: 0; }
+.without { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+.without b { color: var(--ink); font-size: 15px; }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13.5px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.path svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.path .cols text { font-size: 11.5px; fill: var(--muted); }
+.edge { fill: none; stroke: var(--route); stroke-width: 1.6; opacity: .55; }
+.edge.named { stroke: var(--ink); stroke-dasharray: 3 4; opacity: .35; }
+.node circle, .node rect { fill: var(--sheet); stroke: var(--route); stroke-width: 2; }
+.node.pub rect { fill: var(--ink); stroke: var(--ink); }
+.node.pub text { fill: #fff; font-weight: 600; }
+.node.ent.shared rect { fill: var(--marker); stroke: var(--ink); }
+.node text { font-family: var(--ui); font-size: 12.5px; fill: var(--ink); }
+.node .when { font-size: 11.5px; fill: var(--muted); }
+.draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw .7s ease-out forwards; animation-delay: var(--delay, 0s); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .draw { animation: none; stroke-dashoffset: 0; } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; border: 1.5px solid var(--ink); }
+.legend i.pub { background: var(--ink); border-radius: 6px; }
+.legend i.rep { border-color: var(--route); }
+.legend i.shared { background: var(--marker); }
+
+.sources .list { max-height: max(210px, calc(100vh - 585px)); overflow: auto; margin: 0 -8px; padding: 0 8px; }
+.report { padding: 10px 0; border-top: 1px solid var(--rule); }
+.report:first-child { border-top: 0; padding-top: 2px; }
+.report header { display: flex; gap: 10px; align-items: baseline; }
+.report .n { font-weight: 800; color: var(--route); min-width: 14px; }
+.report h3 { font-size: 15px; margin: 0; font-weight: 700; }
+.report .meta { color: var(--muted); font-size: 13px; margin: 1px 0 0 24px; }
+.report blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 6px 0 0 24px; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 76ch; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.report.open blockquote { display: block; }
+.report .toggle { font-size: 13px; font-weight: 600; color: var(--route); background: none; border: 0; padding: 5px 0 0; margin-left: 24px; cursor: pointer; }
+
+.before h2 { font-size: 20px; letter-spacing: -0.01em; color: var(--ink); font-weight: 700; margin: 0 0 4px; }
+.before > p { color: var(--muted); margin: 0 0 12px; max-width: 64ch; }
+.before svg { display: block; width: 100%; height: auto; max-height: 230px; margin: 0 0 12px; }
+.before svg text { font-family: var(--ui); font-size: 13px; fill: var(--ink); }
+.before svg .cap { font-size: 11.5px; fill: var(--muted); }
+.before ol { margin: 0; padding: 0 0 0 20px; display: grid; gap: 6px; max-width: 70ch; }
+.before ol b { font-weight: 700; }
+
+.note { background: var(--sheet); border-left: 4px solid var(--stop); padding: 12px 16px; border-radius: 4px; margin: 12px 0 0; display: none; }
+.note.on { display: block; }
+
+/* ---- Connect ---- */
+.wide h2 { font-size: 24px; letter-spacing: -0.02em; margin: 6px 0 6px; }
+.wide > p { max-width: 70ch; color: var(--muted); margin: 0 0 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+.pick { position: relative; }
+.pick input { font: inherit; font-size: 16px; width: 100%; padding: 12px 13px; border: 2px solid var(--ink); border-radius: 6px; background: var(--sheet); color: var(--ink); }
+.pick ul { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 10px 24px rgba(20, 33, 61, .14); display: none; }
+.pick ul.on { display: block; }
+.pick li button { width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 4px; cursor: pointer; color: var(--ink); }
+.pick li button:hover, .pick li button:focus-visible { background: var(--route-soft); }
+.pick li small { color: var(--muted); }
+.chain { margin: 20px 0 0; display: none; }
+.chain.on { display: block; }
+.chain .verdict-line { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; max-width: 60ch; }
+.chain .strength { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0; border-radius: 4px; padding: 2px 8px; margin: 0 10px 0 0; vertical-align: 3px; background: var(--route-soft); color: var(--route); }
+.chain .strength.medium { background: #FFF4C2; color: #7A5B00; }
+.chain .strength.weak { background: #FBE7E2; color: var(--stop); }
+.chain .caution { display: block; font-size: 15px; font-weight: 400; color: var(--stop); margin: 6px 0 0; letter-spacing: 0; }
+.chain li.weak { border-left-color: var(--stop); }
+.chain li.medium { border-left-color: #C99A00; }
+.chain .fact { color: var(--muted); margin: 0 0 12px; }
+.chain .fact b { color: var(--ink); }
+.chain ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.chain li { background: var(--sheet); border-radius: 10px; padding: 14px 20px; border-left: 4px solid var(--route); }
+.chain li .pairing { font-weight: 700; font-size: 16px; }
+.chain li .pairing small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.chain li .meta { color: var(--muted); font-size: 13.5px; margin: 2px 0 0; }
+.chain li blockquote { font-family: var(--quote); font-size: 15px; line-height: 1.5; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 3px solid var(--rule); max-width: 78ch; }
+
+/* ---- Benchmark ---- */
+h3.tier { font-size: 18px; letter-spacing: -0.01em; margin: 26px 0 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--sheet); border-radius: 10px; overflow: hidden; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: 13.5px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.ours td { font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+.bars { display: grid; gap: 10px; margin: 12px 0 16px; }
+.bars .row { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; }
+.bars .pairbars { display: grid; gap: 3px; }
+.bars .bar { height: 15px; border-radius: 3px; background: var(--muted); position: relative; min-width: 2px; }
+.bars .bar.ours { background: var(--route); }
+.bars .bar span { position: absolute; left: calc(100% + 8px); top: -3px; font-size: 13.5px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.key { display: flex; gap: 18px; font-size: 13.5px; color: var(--muted); margin: 0 0 4px; }
+.key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; background: var(--muted); margin-right: 6px; vertical-align: -1px; }
+.key i.ours { background: var(--route); }
+
+footer { margin: 28px 0 0; padding: 12px 0 22px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+
+@media (max-width: 980px) {
+  .frame { padding: 0 18px; }
+  .ask.on { grid-template-columns: 1fr; }
+  .verdict { grid-template-columns: 1fr; }
+  .pair { grid-template-columns: 1fr; }
+  .bars .row { grid-template-columns: 110px 1fr; }
+  .sources .list { max-height: none; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="masthead">
+    <div class="brand"><span>Dateline</span></div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" aria-selected="true" aria-controls="view-ask" id="tab-ask">Ask</button>
+      <button role="tab" aria-selected="false" aria-controls="view-connect" id="tab-connect">Connect two names</button>
+      <button role="tab" aria-selected="false" aria-controls="view-benchmark" id="tab-benchmark">Benchmark</button>
+    </div>
+    <div class="holdings" id="holdings">A news archive stored as a graph in HydraDB</div>
+  </div>
+
+  <main>
+    <section class="panel ask on" id="view-ask" role="tabpanel" aria-labelledby="tab-ask">
+      <div class="left">
+        <h1>Which report said it, and when?</h1>
+        <p class="lede">Ask a question about the news. Dateline finds the reports your question refers to by walking a graph in HydraDB, answers only from what those reports say, and shows you where each part of the answer came from.</p>
+
+        <form class="ask-form" id="ask-form">
+          <label for="question" style="position:absolute;left:-9999px">Your question</label>
+          <textarea id="question" maxlength="600" placeholder="Did TechCrunch report on Sam Altman's firing before Fortune did?" required></textarea>
+          <button class="go" id="ask-button" type="submit">Ask</button>
+        </form>
+        <label class="options"><input type="checkbox" id="compare" checked> Also answer without the graph, to compare</label>
+
+        <div class="try">
+          <p>Try a question from the benchmark:</p>
+          <div id="examples"></div>
+          <p class="scope">This demo searches the archive of the public MultiHop-RAG benchmark: 609 reports from 49 publishers, September to December 2023, so its answers can be checked against the benchmark's own. The same pipeline builds the graph from any dated, attributed news feed.</p>
+        </div>
+        <div class="note" id="error" role="alert"></div>
+
+        <section class="trail" id="trail" hidden>
+          <h2>How this answer was found</h2>
+          <ol id="steps"></ol>
+        </section>
+      </div>
+
+      <div class="right">
+        <div class="card before" id="before">
+          <h2>What happens when you ask</h2>
+          <p>The archive is not a pile of text chunks. It is a graph: every report is linked to its publisher, its day, and the people and companies it is about.</p>
+          <svg viewBox="0 0 720 210" role="img" aria-label="A report is linked to its publisher, its day and the people and companies it is about">
+            <g fill="none" stroke="#1F4FD8" stroke-width="1.6" opacity=".6">
+              <path d="M170,60 C230,60 230,105 290,105"/><path d="M170,150 C230,150 230,105 290,105"/>
+              <path d="M470,105 C520,105 520,45 570,45"/><path d="M470,105 C520,105 520,105 570,105"/><path d="M470,105 C520,105 520,165 570,165"/>
+            </g>
+            <rect x="30" y="43" width="140" height="34" rx="17" fill="#14213D"/><text x="100" y="65" text-anchor="middle" style="fill:#fff;font-weight:600">TechCrunch</text>
+            <text class="cap" x="100" y="34" text-anchor="middle">Publisher</text>
+            <rect x="30" y="133" width="140" height="34" rx="6" fill="#fff" stroke="#14213D" stroke-width="2"/><text x="100" y="155" text-anchor="middle">17 Nov 2023</text>
+            <text class="cap" x="100" y="186" text-anchor="middle">Day</text>
+            <rect x="290" y="80" width="180" height="50" rx="6" fill="#fff" stroke="#1F4FD8" stroke-width="2"/><text x="380" y="101" text-anchor="middle" style="font-weight:700">Sam Altman ousted</text><text x="380" y="119" text-anchor="middle">as OpenAI’s CEO</text>
+            <text class="cap" x="380" y="70" text-anchor="middle">Report</text>
+            <rect x="570" y="29" width="130" height="32" rx="4" fill="#FFD84D" stroke="#14213D" stroke-width="2"/><text x="635" y="50" text-anchor="middle">Sam Altman</text>
+            <rect x="570" y="89" width="130" height="32" rx="4" fill="#FFD84D" stroke="#14213D" stroke-width="2"/><text x="635" y="110" text-anchor="middle">OpenAI</text>
+            <rect x="570" y="149" width="130" height="32" rx="4" fill="#FFD84D" stroke="#14213D" stroke-width="2"/><text x="635" y="170" text-anchor="middle">Microsoft</text>
+            <text class="cap" x="635" y="20" text-anchor="middle">People and companies</text>
+          </svg>
+          <ol>
+            <li><b>It reads your question</b> and spots which reports you mean: a publisher, a date, the names involved.</li>
+            <li><b>It walks the graph in HydraDB</b> from those publishers and dates to the few reports that match.</li>
+            <li><b>The model picks the right report</b> for each reference from that short list.</li>
+            <li><b>It checks what links the reports:</b> the people and companies they share.</li>
+            <li><b>It answers from those reports only,</b> and shows you the path and every passage it read.</li>
+          </ol>
+        </div>
+
+        <div id="result" hidden aria-live="polite">
+          <div class="card verdict">
+            <div>
+              <h2>Answer</h2>
+              <div class="said" id="said"><mark></mark></div>
+              <p class="why" id="why" hidden></p>
+              <p class="without" id="without" hidden></p>
+            </div>
+            <dl class="facts" id="facts"></dl>
+          </div>
+          <div class="card path">
+            <h2>Path through the graph</h2>
+            <svg id="path" role="img" aria-label="Publishers, the reports found and the entities that link them"></svg>
+            <div class="legend"><span><i class="pub"></i>Publisher</span><span><i class="rep"></i>Report found, oldest first</span><span><i class="shared"></i>Name both reports share</span><span><i></i>Name from your question</span></div>
+          </div>
+          <div class="card sources">
+            <h2 id="sources-title">Sources</h2>
+            <div class="list" id="reports"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel wide" id="view-connect" role="tabpanel" aria-labelledby="tab-connect">
+      <h2>How are two names connected?</h2>
+      <p>Pick two people, companies, teams or products. Dateline finds the reports that name both, or the one name that links them, and quotes each report.</p>
+      <div class="pair">
+        <div class="pick"><input id="from" autocomplete="off" placeholder="First name, for example Sam Altman" aria-label="First name"><ul id="from-list"></ul></div>
+        <div class="pick"><input id="to" autocomplete="off" placeholder="Second name, for example Microsoft" aria-label="Second name"><ul id="to-list"></ul></div>
+        <button class="go" id="connect-button" type="button">Find the connection</button>
+      </div>
+      <div class="note" id="connect-error" role="alert"></div>
+      <div class="chain" id="chain"><p class="verdict-line" id="chain-verdict"></p><p class="fact" id="chain-fact" hidden></p><ol id="chain-steps"></ol></div>
+    </section>
+
+    <section class="panel wide" id="view-benchmark" role="tabpanel" aria-labelledby="tab-benchmark">
+      <h2>Measured on MultiHop-RAG</h2>
+      <p id="bench-intro">The same 609 reports, the same language model and the same answer prompt for every system. Only the way passages are found differs.</p>
+      <div id="bench"></div>
+    </section>
+  </main>
+
+  <footer>Built on <a href="https://github.com/hydra-db/hydradb">HydraDB</a> with <a href="https://github.com/hydra-db/selfgraph">SelfGraph</a>. Reports are from the public <a href="https://github.com/yixuantt/MultiHop-RAG">MultiHop-RAG</a> corpus, September to December 2023.</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; };
+const svgEl = (tag, attrs = {}, text) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; };
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+const fmtDate = (iso) => { const d = new Date(iso + "T00:00:00Z"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+const insufficient = (text) => /insufficient/i.test(text);
+
+const EXAMPLES = [
+  ["Which report came first", "Did the Sporting News report on Elijah Garcia's 16th victory before The Roar | Sports Writers Blog covered the first-round knockout by Jai Opetaia against Ellis Zorro?"],
+  ["Two reports compared", "Does the TechCrunch article suggest that Sam Altman is involved in a new venture, while the Fortune article discusses the roles of Matt Huang and Gary Wang in the context of venture capital and FTX, without indicating any new venture involvement for them?"],
+  ["Who links two reports", "Which individual is implicated in both inflating the value of a Manhattan apartment to a figure not yet achieved in New York City's real estate history, according to 'Fortune', and is also accused of adjusting this apartment's valuation to compensate for a loss in another asset's worth, as reported by 'The Age'?"],
+  ["Two dated reports", "Between the TechCrunch report on Epic Games' antitrust battle with Google published on November 6, 2023, and the TechCrunch report on a news publisher filing a class action antitrust suit against Google published on December 15, 2023, was there consistency in the portrayal of Google's anticompetitive allegations?"],
+  ["Not in the archive", "Considering the features highlighted in an article from The Verge about the iPhone 13's camera system and the battery life improvements mentioned in a piece by CNET, which model of the iPhone 13 series was noted for having the best combination of both attributes?"],
+];
+
+// ---- tabs ----
+const tabs = ["ask", "connect", "benchmark"];
+tabs.forEach((name) => $("tab-" + name).addEventListener("click", () => {
+  tabs.forEach((t) => { $("tab-" + t).setAttribute("aria-selected", String(t === name)); $("view-" + t).classList.toggle("on", t === name); });
+  if (name === "benchmark") loadBenchmark();
+}));
+
+// ---- what the archive holds ----
+fetch("/api/stats").then((r) => r.json()).then((s) => {
+  const box = $("holdings"); box.replaceChildren();
+  box.append(document.createTextNode("Searching "), el("b", {}, plural(s.articles, "report")), document.createTextNode(" from "), el("b", {}, plural(s.publishers, "publisher")), document.createTextNode(", linked to "), el("b", {}, s.entities.toLocaleString()), document.createTextNode(" people, companies and other names"));
+}).catch(() => {});
+
+// ---- examples ----
+EXAMPLES.forEach(([kind, text]) => {
+  const b = el("button", { type: "button", title: text }, kind);
+  b.addEventListener("click", () => { $("question").value = text; $("ask-form").requestSubmit(); });
+  $("examples").append(b);
+});
+
+// ---- ask ----
+const STAGES = ["Reading the question", "Walking the graph in HydraDB", "Choosing the report for each reference", "Checking what links them", "Reading the reports and answering"];
+function waiting() {
+  const steps = $("steps"); steps.replaceChildren();
+  STAGES.forEach((name, i) => { const li = el("li", i === 0 ? { class: "now" } : {}); li.append(el("span", { class: "what" }, name)); steps.append(li); });
+  $("trail").hidden = false; $("trail").classList.add("waiting");
+}
+
+$("ask-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (question.length < 8) return;
+  const button = $("ask-button");
+  button.disabled = true; button.textContent = "Asking…";
+  $("error").classList.remove("on");
+  waiting();
+  try {
+    const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, compare: $("compare").checked }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The question could not be answered.");
+    history.replaceState(null, "", "?q=" + encodeURIComponent(question));
+    show(data);
+  } catch (error) {
+    $("trail").hidden = true;
+    $("error").textContent = error.message + " Check the question and ask again.";
+    $("error").classList.add("on");
+  } finally {
+    button.disabled = false; button.textContent = "Ask";
+  }
+});
+
+function show(data) {
+  const g = data.graph, trace = g.trace || {};
+  $("before").hidden = true; $("result").hidden = false;
+  document.body.classList.add("answered");
+
+  const said = $("said"), none = insufficient(g.answer);
+  said.classList.toggle("stop", none);
+  // A long answer ends with its verdict: show that large and the reasoning beneath it.
+  const lines = g.answer.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  const verdict = lines.length > 1 && lines[lines.length - 1].length <= 40 ? lines.pop() : null;
+  said.classList.toggle("long", !none && !verdict && g.answer.length > 60);
+  said.firstElementChild.textContent = none ? "Not enough in the archive to answer" : verdict || g.answer;
+  $("why").hidden = !verdict; $("why").textContent = verdict ? lines.join(" ") : "";
+
+  const without = $("without");
+  if (data.baseline) {
+    without.hidden = false; without.replaceChildren();
+    without.append(document.createTextNode("Without the graph, keyword search over the same passages answered "), el("b", {}, insufficient(data.baseline.answer) ? "not enough to answer" : data.baseline.answer));
+  } else { without.hidden = true; }
+
+  const facts = $("facts"); facts.replaceChildren();
+  const add = (k, v) => { facts.append(el("dt", {}, k), el("dd", {}, v)); };
+  add("Reports read", "");
+  add("Hops in HydraDB", `${(trace.hops || []).length} in ${Math.round((trace.hops || []).reduce((t, h) => t + (h.ms || 0), 0))} ms`);
+  add("Reports found in", `${(g.retrieval_ms / 1000).toFixed(1)} s`);
+  add("Answer written in", `${(g.llm_ms / 1000).toFixed(1)} s`);
+  add("Cost", "$" + (g.cost_usd >= 0.01 ? g.cost_usd.toFixed(3) : g.cost_usd.toFixed(4)));
+  add("Model", data.model);
+
+  drawPath(trace);
+  drawTrail(data);
+  facts.querySelector("dd").textContent = String(drawSources(g, trace));
+}
+
+// ---- the five steps, filled with what actually happened ----
+function drawTrail(data) {
+  const g = data.graph, trace = g.trace || {};
+  const steps = $("steps"); steps.replaceChildren();
+  $("trail").classList.remove("waiting"); $("trail").hidden = false;
+  const step = (title, took) => { const li = el("li"); const head = el("span", { class: "what" }, title); if (took) head.append(el("span", { class: "took" }, took)); li.append(head); steps.append(li); return li; };
+  const detail = (li, ...parts) => { const p = el("p", { class: "detail" }); parts.forEach((x) => p.append(typeof x === "string" ? document.createTextNode(x) : x)); li.append(p); return p; };
+  const chips = (li, items, cls) => { if (!items.length) return; const box = el("div", { class: "chips" }); items.forEach((t) => box.append(el("span", { class: "chip " + (cls || "") }, t))); li.append(box); };
+
+  // 1
+  const slots = trace.slots || [];
+  let li = step("Read the question");
+  if (slots.length) {
+    detail(li, `It refers to ${plural(slots.length, "report")}:`);
+    chips(li, slots.map((s) => (s.publishers.length ? s.publishers.map((p) => clip(p, 26)).join(" or ") : "any publisher") + (s.day ? ", " + fmtDate(s.day) : "")), "ref");
+  } else { detail(li, "No publisher or date is named, so the whole archive is searched."); }
+  const names = (trace.entities || []).map((e) => e.name);
+  if (names.length) { detail(li, "Names it recognised in the graph:"); chips(li, [...new Set(names)].slice(0, 7)); }
+  if ((trace.missing_publications || []).length) { detail(li, "Cited in the question but not in the archive:"); chips(li, trace.missing_publications, "miss"); }
+
+  // 2
+  const hops = (trace.hops || []).filter((h) => !h.hop.startsWith("Article →"));
+  li = step("Walked the graph in HydraDB", hops.length ? `${Math.round(hops.reduce((t, h) => t + (h.ms || 0), 0))} ms` : "");
+  hops.forEach((h) => { const p = detail(li, el("code", {}, h.hop), ` ${plural(h.reached, h.hop.startsWith("entity") ? "mention" : "report")}`); p.title = h.what || ""; });
+  if (slots.length) detail(li, "Left after the hops: ", el("b", {}, slots.map((s) => plural(s.candidates || 0, "report")).join(", ")), ` of ${(trace.archive || {}).reports || 609}.`);
+  if (!hops.length) detail(li, "Nothing in the question pointed at a node, so no hop was needed.");
+
+  // 3
+  const articles = trace.articles || [];
+  const picked = new Set(Object.values((trace.resolve || {}).picked || {}));
+  li = step("Chose the report for each reference", trace.resolve ? `${(trace.resolve.ms / 1000).toFixed(1)} s` : "");
+  const leads = articles.filter((a) => a.rank === 0);
+  if (leads.length) leads.forEach((a) => detail(li, el("b", {}, clip(a.title, 62)), ` (${a.publisher}, ${fmtDate(a.date)}). `, picked.has(a.id) ? "Picked by the model from the short list." : "Top of the graph's ranking."));
+  else detail(li, "No report matched.");
+
+  // 4
+  const linkHop = (trace.hops || []).find((h) => h.hop.startsWith("Article →"));
+  li = step("Checked what links them", linkHop ? `${Math.round(linkHop.ms || 0)} ms` : "");
+  const shared = sharedByLeads(trace).map((s) => s.name);
+  if (shared.length) { detail(li, "Named in more than one of the reports:"); chips(li, shared.slice(0, 7), "link"); }
+  else detail(li, leads.length > 1 ? "The reports share no person or company." : "Only one report, so nothing to link.");
+
+  // 5
+  const q = trace.quoted || {};
+  li = step("Read the reports and answered", `${(g.llm_ms / 1000).toFixed(1)} s`);
+  detail(li, `${plural(q.sentences || 0, "sentence")} from ${plural(q.reports || 0, "report")}` + (q.keyword_passages ? `, plus ${plural(q.keyword_passages, "passage")} found by keyword as a safety net` : "") + `. ${data.model} wrote the answer from these only.`);
+}
+
+// The reports chosen for the references in the question, and the names two or more of them share.
+const leadReports = (trace) => { const all = trace.articles || []; const leads = all.filter((a) => a.rank === 0); return leads.length ? leads : all; };
+function sharedByLeads(trace) {
+  const leads = new Set(leadReports(trace).map((a) => a.node));
+  return (trace.shared || []).filter((s) => s.articles.filter((node) => leads.has(node)).length >= 2);
+}
+
+// ---- sources ----
+function drawSources(g, trace) {
+  const passages = g.passages.filter((p) => !p.startsWith("Knowledge graph records"));
+  const groups = new Map();
+  passages.forEach((p) => {
+    const cut = p.indexOf("\n\n"); const head = p.slice(0, cut), body = p.slice(cut + 2);
+    const title = (head.match(/^title: (.*)$/m) || [, ""])[1];
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push(body);
+  });
+  const byTitle = new Map((trace.articles || []).map((a) => [a.title, a]));
+  (trace.also_read || []).forEach((a) => { if (!byTitle.has(a.title)) byTitle.set(a.title, { ...a, net: true }); });
+  const when = (t) => { const m = byTitle.get(t) || {}; return (m.net ? "9" : m.rank ? "5" : "0") + (m.published_at || m.date || ""); };
+  const ordered = [...groups.entries()].sort((a, b) => when(a[0]).localeCompare(when(b[0])));
+  $("sources-title").textContent = `Sources: the passages the answer was written from, ${plural(ordered.length, "report")}`;
+  const reports = $("reports"); reports.replaceChildren();
+  ordered.forEach(([title, bodies], i) => {
+    const meta = byTitle.get(title) || {};
+    const box = el("article", { class: "report" });
+    const header = el("header"); header.append(el("span", { class: "n" }, String(i + 1)), el("h3", {}, title)); box.append(header);
+    const line = el("div", { class: "meta" }, `${meta.publisher || ""}, ${meta.date ? fmtDate(meta.date) : ""}${meta.net ? ". Also read: found by keyword match. " : meta.rank ? ". Also read: the graph's second choice. " : ". "}`);
+    if (meta.url && /^https?:\/\//.test(meta.url)) line.append(el("a", { href: meta.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
+    box.append(line);
+    box.append(el("blockquote", {}, bodies.join("\n[...]\n").trim()));
+    const toggle = el("button", { class: "toggle", type: "button", "aria-expanded": "false" }, "Show all of it");
+    toggle.addEventListener("click", () => { const open = box.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Show less" : "Show all of it"; });
+    box.append(toggle);
+    reports.append(box);
+  });
+  return ordered.length;
+}
+
+// ---- the path: publishers, the reports found (oldest at top), the entities that link them ----
+function drawPath(trace) {
+  const svg = $("path"); svg.replaceChildren();
+  const articles = leadReports(trace).slice().sort((a, b) => (a.published_at || "").localeCompare(b.published_at || ""));
+  if (!articles.length) { svg.setAttribute("viewBox", "0 0 760 50"); svg.append(svgEl("text", { x: 8, y: 30, class: "when" }, "No report in the archive matched this question.")); return; }
+  const publishers = [...new Set(articles.map((a) => a.publisher))];
+  const shared = sharedByLeads(trace).slice(0, 4);
+  const sharedNames = new Set(shared.map((s) => s.name));
+  const named = [];
+  articles.forEach((a) => (a.matched || []).forEach((m) => { if (!sharedNames.has(m) && !named.some((n) => n.name === m) && named.length < 3) named.push({ name: m, articles: articles.filter((x) => (x.matched || []).includes(m)).map((x) => x.node) }); }));
+  const entities = [...shared.map((s) => ({ ...s, shared: true })), ...named.map((n) => ({ ...n, shared: false }))];
+
+  const W = 760, rowH = 52, top = 26;
+  const rows = Math.max(articles.length, publishers.length, entities.length, 1);
+  const H = top + rows * rowH + 4;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const X = { pub: 6, art: 226, ent: 588 }, WIDTH = { pub: 152, art: 296, ent: 166 };
+  const yOf = (i, n) => top + (rows - n) * rowH / 2 + i * rowH + rowH / 2;
+
+  const cols = svgEl("g", { class: "cols" });
+  cols.append(svgEl("text", { x: X.pub, y: 12 }, "Publisher"), svgEl("text", { x: X.art, y: 12 }, "Report"), svgEl("text", { x: X.ent, y: 12 }, entities.length ? "Names" : ""));
+  svg.append(cols);
+
+  const edges = svgEl("g"), nodes = svgEl("g");
+  let order = 0;
+  const edge = (x1, y1, x2, y2, cls) => {
+    const mid = (x1 + x2) / 2;
+    const path = svgEl("path", { d: `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, class: "edge draw " + (cls || "") });
+    path.style.setProperty("--len", Math.hypot(x2 - x1, y2 - y1) * 1.25); path.style.setProperty("--delay", (order++ * 0.05) + "s");
+    edges.append(path);
+  };
+  const pubY = new Map(); publishers.forEach((p, i) => pubY.set(p, yOf(i, publishers.length)));
+  const artY = new Map(); articles.forEach((a, i) => artY.set(a.node, yOf(i, articles.length)));
+
+  publishers.forEach((p) => {
+    const y = pubY.get(p), g = svgEl("g", { class: "node pub" });
+    g.append(svgEl("rect", { x: X.pub, y: y - 14, width: WIDTH.pub, height: 28, rx: 14 }), svgEl("text", { x: X.pub + 13, y: y + 4.5 }, clip(p, 20)), svgEl("title", {}, p));
+    nodes.append(g);
+  });
+  articles.forEach((a, i) => {
+    const y = artY.get(a.node), g = svgEl("g", { class: "node art" });
+    edge(X.pub + WIDTH.pub, pubY.get(a.publisher), X.art, y);
+    g.append(svgEl("rect", { x: X.art, y: y - 21, width: WIDTH.art, height: 42, rx: 6 }));
+    g.append(svgEl("text", { x: X.art + 11, y: y - 4, class: "when" }, `${i + 1}   ${a.date ? fmtDate(a.date) : ""}`));
+    g.append(svgEl("text", { x: X.art + 11, y: y + 12 }, clip(a.title, 42)), svgEl("title", {}, a.title));
+    nodes.append(g);
+  });
+  entities.forEach((e, i) => {
+    const y = yOf(i, entities.length), g = svgEl("g", { class: "node ent" + (e.shared ? " shared" : "") });
+    (e.articles || []).forEach((node) => { if (artY.has(node)) edge(X.art + WIDTH.art, artY.get(node), X.ent, y, e.shared ? "" : "named"); });
+    g.append(svgEl("rect", { x: X.ent, y: y - 14, width: WIDTH.ent, height: 28, rx: 4 }), svgEl("text", { x: X.ent + 9, y: y + 4.5 }, clip(e.name, 22)), svgEl("title", {}, e.name));
+    nodes.append(g);
+  });
+  svg.append(edges, nodes);
+}
+
+// ---- connect ----
+const chosen = { from: null, to: null };
+["from", "to"].forEach((side) => {
+  const input = $(side), list = $(side + "-list"); let timer;
+  input.addEventListener("input", () => {
+    chosen[side] = null; clearTimeout(timer);
+    const q = input.value.trim(); if (q.length < 2) { list.classList.remove("on"); return; }
+    timer = setTimeout(async () => {
+      const items = await fetch("/api/entities?q=" + encodeURIComponent(q)).then((r) => r.json()).catch(() => []);
+      list.replaceChildren();
+      items.forEach((item) => {
+        const li = el("li"), b = el("button", { type: "button" });
+        b.append(document.createTextNode(item.name + " "), el("small", {}, item.type));
+        b.addEventListener("click", () => { chosen[side] = item; input.value = item.name; list.classList.remove("on"); });
+        li.append(b); list.append(li);
+      });
+      list.classList.toggle("on", items.length > 0);
+    }, 220);
+  });
+});
+$("connect-button").addEventListener("click", async () => {
+  const err = $("connect-error"); err.classList.remove("on"); $("chain").classList.remove("on");
+  if (!chosen.from || !chosen.to) { err.textContent = "Pick both names from the suggestions first."; err.classList.add("on"); return; }
+  const button = $("connect-button"); button.disabled = true; button.textContent = "Finding…";
+  try {
+    const response = await fetch(`/api/connect?a=${encodeURIComponent(chosen.from.id)}&b=${encodeURIComponent(chosen.to.id)}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "The lookup failed.");
+    const steps = $("chain-steps"); steps.replaceChildren();
+    const fact = $("chain-fact"); fact.hidden = true;
+    if (!data.found) { err.textContent = `No report in this archive names ${data.start.name} and ${data.end.name} together, and no single name links them.`; err.classList.add("on"); return; }
+    const strength = { strong: "Strong link", medium: "Moderate link", weak: "Weak link" }[data.strength] || "";
+    const caution = data.strength === "weak" ? " The names only appear in passing, so treat this as a coincidence, not a relationship." : "";
+    $("chain-verdict").textContent = (data.kind === "same_report"
+      ? `${data.start.name} and ${data.end.name} are named together in ${plural(data.reports, "report")}.`
+      : `No report names both. The closest link is ${data.bridge.name}.`);
+    const badge = el("span", { class: "strength " + (data.strength || "") }, strength);
+    $("chain-verdict").prepend(badge);
+    if (caution) $("chain-verdict").append(el("span", { class: "caution" }, caution));
+    if (data.fact) { fact.hidden = false; fact.replaceChildren(document.createTextNode("Reported: "), el("b", {}, `${data.fact.from} ${data.fact.relation.replace(/_/g, " ").toLowerCase()} ${data.fact.to}`)); }
+    data.links.forEach((link) => {
+      const li = el("li");
+      li.classList.add(link.strength || "");
+      const pairing = el("div", { class: "pairing" }, `${link.a.name} and ${link.b.name}`); pairing.append(el("small", {}, ` ${link.why.charAt(0).toLowerCase() + link.why.slice(1)}`)); li.append(pairing);
+      const meta = el("div", { class: "meta" }, `${link.article.publisher}, ${fmtDate(link.article.date)}: ${link.article.title} `);
+      if (/^https?:\/\//.test(link.article.url || "")) meta.append(el("a", { href: link.article.url, target: "_blank", rel: "noopener noreferrer" }, "Read the original"));
+      li.append(meta);
+      link.quotes.forEach((quote) => li.append(el("blockquote", {}, quote)));
+      steps.append(li);
+    });
+    $("chain").classList.add("on");
+  } catch (error) { err.textContent = error.message; err.classList.add("on"); }
+  finally { button.disabled = false; button.textContent = "Find the connection"; }
+});
+
+// ---- benchmark ----
+let benchLoaded = false;
+async function loadBenchmark() {
+  if (benchLoaded) return; benchLoaded = true;
+  const data = await fetch("/api/benchmark").then((r) => r.json()).catch(() => ({}));
+  const box = $("bench");
+  if (!data.tiers || !data.tiers.length) { box.append(el("p", {}, "No benchmark run has been published with this build yet.")); return; }
+  $("bench-intro").textContent = `${data.tiers[0].questions.toLocaleString()} held-out questions from MultiHop-RAG over the same 609 reports. Within each table every system answers with the same model and the same prompt. Only the way passages are found differs.`;
+  data.tiers.forEach((tier) => {
+    box.append(el("h3", { class: "tier" }, `${tier.title}: ${tier.model}`));
+    if (tier.compared_on < tier.questions) box.append(el("p", {}, `The vector RAG run on this model was stopped at ${tier.compared_on.toLocaleString()} questions to limit cost. The bars and the comparison use those questions; on them Dateline scores ${(tier.ours_on_compared * 100).toFixed(1)}%.`));
+    const key = el("div", { class: "key" }); key.append(el("span", {}, ""), el("span", {}, ""));
+    key.children[0].append(el("i", { class: "ours" }), document.createTextNode(data.ours_label));
+    key.children[1].append(el("i"), document.createTextNode(data.baseline_label));
+    const bars = el("div", { class: "bars" });
+    tier.by_type.forEach((row) => {
+      const r = el("div", { class: "row" }); r.append(el("div", {}, row.label));
+      const pair = el("div", { class: "pairbars" });
+      [["ours", row.ours], ["", row.baseline]].forEach(([cls, v]) => { const bar = el("div", { class: "bar " + cls, style: `width:${Math.max(1, v * 80)}%` }); bar.append(el("span", {}, (v * 100).toFixed(1) + "%")); pair.append(bar); });
+      r.append(pair); bars.append(r);
+    });
+    const table = el("table"); const head = el("tr");
+    ["System", "Accuracy", "95% interval", "Cost per question", "Time per question"].forEach((h, i) => head.append(el("th", i ? { class: "num" } : {}, h)));
+    table.append(head);
+    tier.systems.forEach((sys) => {
+      const tr = el("tr", sys.ours ? { class: "ours" } : {});
+      const cost = sys.cost >= 0.01 ? sys.cost.toFixed(3) : sys.cost.toFixed(5);
+      tr.append(el("td", {}, sys.label), el("td", { class: "num" }, (sys.accuracy * 100).toFixed(1) + "%"), el("td", { class: "num" }, `${(sys.ci[0] * 100).toFixed(1)} to ${(sys.ci[1] * 100).toFixed(1)}`), el("td", { class: "num" }, "$" + cost), el("td", { class: "num" }, sys.latency.toFixed(2) + " s"));
+      table.append(tr);
+    });
+    box.append(key, bars, table);
+  });
+}
+
+// A link ending in #connect or #benchmark opens that view; /?q=... asks the question straight away.
+if (tabs.includes(location.hash.slice(1))) $("tab-" + location.hash.slice(1)).click();
+const preset = new URLSearchParams(location.search).get("q");
+if (preset) { $("question").value = preset; $("ask-form").requestSubmit(); }
+</script>
+</body>
+</html>

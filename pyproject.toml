@@ -1,0 +1,29 @@
+[project]
+name = "dateline"
+version = "0.1.0"
+description = "Dateline: a news-intelligence desk on HydraDB + SelfGraph. Every answer shows its path and its sources."
+requires-python = ">=3.10"
+# What the web app needs. The benchmark adds the `eval` extra.
+dependencies = [
+    "selfgraph==0.3.0",
+    "anthropic>=2.0",
+    "numpy>=1.26",
+    "tiktoken>=0.7",
+    "python-dotenv>=1.0",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+# LLM extraction through SelfGraph, and the embedding model of the vector baseline.
+eval = ["selfgraph[llm]==0.3.0", "fastembed>=0.9"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["dateline*"]
+
+[tool.setuptools.package-data]
+dateline = ["app/static/*"]

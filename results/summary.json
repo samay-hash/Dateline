@@ -1,0 +1,398 @@
+{
+  "metric": "strict",
+  "baseline": "vector",
+  "ours_label": "Dateline (graph on HydraDB)",
+  "baseline_label": "Vector RAG (bge-base, top 10)",
+  "tiers": [
+    {
+      "model": "claude-opus-5-5",
+      "title": "Most accurate model",
+      "run": "test-claude-opus-5-5",
+      "questions": 2045,
+      "compared_on": 2045,
+      "ours_on_compared": 0.8992665036674816,
+      "systems": [
+        {
+          "name": "graph-resolve",
+          "label": "Dateline (graph on HydraDB)",
+          "ours": true,
+          "accuracy": 0.8992665036674816,
+          "ci": [
+            0.8855745721271394,
+            0.9129584352078239
+          ],
+          "official": 0.8992665036674816,
+          "strict": 0.8992665036674816,
+          "cost": 0.035000596577017117,
+          "latency": 2.7887796577017117,
+          "latency_p95": 5.4345,
+          "questions": 2045,
+          "input_tokens": 8132.848410757946,
+          "by_type": {
+            "inference_query": 0.9830508474576272,
+            "comparison_query": 0.8452554744525548,
+            "temporal_query": 0.8205128205128205,
+            "null_query": 0.9794238683127572
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 393,
+            "worse": 30,
+            "tied": 1622,
+            "diff": 0.17750611246943765,
+            "ci": [
+              0.15990220048899756,
+              0.1960880195599022
+            ]
+          }
+        },
+        {
+          "name": "vector",
+          "label": "Vector RAG (bge-base, top 10)",
+          "ours": false,
+          "accuracy": 0.721760391198044,
+          "ci": [
+            0.7017114914425427,
+            0.7422982885085575
+          ],
+          "official": 0.7212713936430318,
+          "strict": 0.721760391198044,
+          "cost": 0.019675839608801954,
+          "latency": 1.2902539853300732,
+          "latency_p95": 2.8831,
+          "questions": 2045,
+          "input_tokens": 4680.7154034229825,
+          "by_type": {
+            "inference_query": 0.975346687211094,
+            "comparison_query": 0.5007299270072992,
+            "temporal_query": 0.5598290598290598,
+            "null_query": 0.9794238683127572
+          }
+        }
+      ],
+      "by_type": [
+        {
+          "label": "Who or what links reports",
+          "type": "inference_query",
+          "ours": 0.9830508474576272,
+          "baseline": 0.975346687211094
+        },
+        {
+          "label": "Two reports compared",
+          "type": "comparison_query",
+          "ours": 0.8452554744525548,
+          "baseline": 0.5007299270072992
+        },
+        {
+          "label": "Order and change over time",
+          "type": "temporal_query",
+          "ours": 0.8205128205128205,
+          "baseline": 0.5598290598290598
+        },
+        {
+          "label": "Not in the archive",
+          "type": "null_query",
+          "ours": 0.9794238683127572,
+          "baseline": 0.9794238683127572
+        }
+      ]
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "title": "Cheapest model",
+      "run": "test-claude-haiku-5-5",
+      "questions": 2045,
+      "compared_on": 2045,
+      "ours_on_compared": 0.8176039119804401,
+      "systems": [
+        {
+          "name": "graph-resolve",
+          "label": "Dateline (graph on HydraDB)",
+          "ours": true,
+          "accuracy": 0.8176039119804401,
+          "ci": [
+            0.8009779951100244,
+            0.8337408312958435
+          ],
+          "official": 0.8210268948655257,
+          "strict": 0.8176039119804401,
+          "cost": 0.0010177740342298288,
+          "latency": 2.990179608801956,
+          "latency_p95": 6.1053,
+          "questions": 2045,
+          "input_tokens": 8130.632762836186,
+          "by_type": {
+            "inference_query": 0.9722650231124808,
+            "comparison_query": 0.6905109489051094,
+            "temporal_query": 0.6987179487179487,
+            "null_query": 0.9917695473251029
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 404,
+            "worse": 67,
+            "tied": 1574,
+            "diff": 0.1647921760391198,
+            "ci": [
+              0.1466992665036675,
+              0.1843520782396088
+            ]
+          }
+        },
+        {
+          "name": "graph",
+          "label": "Dateline, no model call in retrieval",
+          "ours": false,
+          "accuracy": 0.7995110024449877,
+          "ci": [
+            0.78239608801956,
+            0.8161369193154034
+          ],
+          "official": 0.8019559902200489,
+          "strict": 0.7995110024449877,
+          "cost": 0.000709215794621027,
+          "latency": 1.3705616136919314,
+          "latency_p95": 2.7856,
+          "questions": 2045,
+          "input_tokens": 6414.950122249389,
+          "by_type": {
+            "inference_query": 0.9645608628659477,
+            "comparison_query": 0.6627737226277373,
+            "temporal_query": 0.6752136752136753,
+            "null_query": 0.9835390946502057
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 391,
+            "worse": 91,
+            "tied": 1563,
+            "diff": 0.1466992665036675,
+            "ci": [
+              0.12665036674816627,
+              0.16625916870415647
+            ]
+          }
+        },
+        {
+          "name": "graph-nonet",
+          "label": "Dateline, graph path only",
+          "ours": false,
+          "accuracy": 0.7794621026894866,
+          "ci": [
+            0.760880195599022,
+            0.7975550122249389
+          ],
+          "official": 0.7853300733496332,
+          "strict": 0.7794621026894866,
+          "cost": 0.00044514924205378976,
+          "latency": 1.24979902200489,
+          "latency_p95": 2.6522,
+          "questions": 2045,
+          "input_tokens": 3828.448410757946,
+          "by_type": {
+            "inference_query": 0.9583975346687211,
+            "comparison_query": 0.6262773722627737,
+            "temporal_query": 0.6495726495726496,
+            "null_query": 0.9835390946502057
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 368,
+            "worse": 109,
+            "tied": 1568,
+            "diff": 0.12665036674816627,
+            "ci": [
+              0.10660146699266504,
+              0.1466992665036675
+            ]
+          }
+        },
+        {
+          "name": "vector",
+          "label": "Vector RAG (bge-base, top 10)",
+          "ours": false,
+          "accuracy": 0.6528117359413202,
+          "ci": [
+            0.6327628361858191,
+            0.6733496332518337
+          ],
+          "official": 0.6557457212713936,
+          "strict": 0.6528117359413202,
+          "cost": 0.0005361067481662591,
+          "latency": 1.312448508557457,
+          "latency_p95": 2.5703,
+          "questions": 2045,
+          "input_tokens": 4680.7154034229825,
+          "by_type": {
+            "inference_query": 0.9445300462249615,
+            "comparison_query": 0.41897810218978104,
+            "temporal_query": 0.4230769230769231,
+            "null_query": 0.9753086419753086
+          }
+        },
+        {
+          "name": "vector-k18",
+          "label": "Vector RAG given as much text as Dateline (top 18)",
+          "ours": false,
+          "accuracy": 0.6919315403422983,
+          "ci": [
+            0.671882640586797,
+            0.7124694376528118
+          ],
+          "official": 0.6953545232273839,
+          "strict": 0.6919315403422983,
+          "cost": 0.0009017448899755501,
+          "latency": 1.3001232762836186,
+          "latency_p95": 2.6161,
+          "questions": 2045,
+          "input_tokens": 8296.55892420538,
+          "by_type": {
+            "inference_query": 0.9506933744221879,
+            "comparison_query": 0.47737226277372263,
+            "temporal_query": 0.5021367521367521,
+            "null_query": 0.9711934156378601
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 167,
+            "worse": 87,
+            "tied": 1791,
+            "diff": 0.039119804400977995,
+            "ci": [
+              0.0234718826405868,
+              0.05427872860635697
+            ]
+          }
+        },
+        {
+          "name": "hybrid",
+          "label": "Hybrid RAG (vector + keyword)",
+          "ours": false,
+          "accuracy": 0.712958435207824,
+          "ci": [
+            0.693398533007335,
+            0.732518337408313
+          ],
+          "official": 0.7158924205378973,
+          "strict": 0.712958435207824,
+          "cost": 0.0005484217114914426,
+          "latency": 1.611704009779951,
+          "latency_p95": 2.4326,
+          "questions": 2045,
+          "input_tokens": 4825.9066014669925,
+          "by_type": {
+            "inference_query": 0.9691833590138675,
+            "comparison_query": 0.5197080291970803,
+            "temporal_query": 0.5149572649572649,
+            "null_query": 0.9547325102880658
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 211,
+            "worse": 88,
+            "tied": 1746,
+            "diff": 0.060146699266503664,
+            "ci": [
+              0.04352078239608802,
+              0.07677261613691931
+            ]
+          }
+        },
+        {
+          "name": "bm25",
+          "label": "Keyword RAG (BM25, top 10)",
+          "ours": false,
+          "accuracy": 0.7212713936430318,
+          "ci": [
+            0.702200488997555,
+            0.741320293398533
+          ],
+          "official": 0.7242053789731051,
+          "strict": 0.7212713936430318,
+          "cost": 0.0005548682640586797,
+          "latency": 1.185878826405868,
+          "latency_p95": 2.4553,
+          "questions": 2045,
+          "input_tokens": 4886.751100244499,
+          "by_type": {
+            "inference_query": 0.9583975346687211,
+            "comparison_query": 0.5737226277372263,
+            "temporal_query": 0.48504273504273504,
+            "null_query": 0.9588477366255144
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 271,
+            "worse": 131,
+            "tied": 1643,
+            "diff": 0.06845965770171149,
+            "ci": [
+              0.0488997555012225,
+              0.08753056234718827
+            ]
+          }
+        },
+        {
+          "name": "oracle",
+          "label": "Gold evidence sentences (ceiling)",
+          "ours": false,
+          "accuracy": 0.8215158924205379,
+          "ci": [
+            0.8048899755501222,
+            0.8376528117359413
+          ],
+          "official": 0.8249388753056235,
+          "strict": 0.8215158924205379,
+          "cost": 8.9580488997555e-05,
+          "latency": 0.9589343765281174,
+          "latency_p95": 2.2569,
+          "questions": 2045,
+          "input_tokens": 501.9515892420538,
+          "by_type": {
+            "inference_query": 0.9784283513097073,
+            "comparison_query": 0.7751824817518248,
+            "temporal_query": 0.6324786324786325,
+            "null_query": 0.897119341563786
+          },
+          "vs_baseline": {
+            "questions": 2045,
+            "better": 459,
+            "worse": 114,
+            "tied": 1472,
+            "diff": 0.1687041564792176,
+            "ci": [
+              0.1466992665036675,
+              0.18973105134474327
+            ]
+          }
+        }
+      ],
+      "by_type": [
+        {
+          "label": "Who or what links reports",
+          "type": "inference_query",
+          "ours": 0.9722650231124808,
+          "baseline": 0.9445300462249615
+        },
+        {
+          "label": "Two reports compared",
+          "type": "comparison_query",
+          "ours": 0.6905109489051094,
+          "baseline": 0.41897810218978104
+        },
+        {
+          "label": "Order and change over time",
+          "type": "temporal_query",
+          "ours": 0.6987179487179487,
+          "baseline": 0.4230769230769231
+        },
+        {
+          "label": "Not in the archive",
+          "type": "null_query",
+          "ours": 0.9917695473251029,
+          "baseline": 0.9753086419753086
+        }
+      ]
+    }
+  ]
+}

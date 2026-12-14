@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+!.env.example
+.hydradb/auth-token
+
+# local state
+.venv/
+__pycache__/
+*.pyc
+.hydradb/
+.cache/
+.DS_Store
+
+# downloaded benchmark data and generated indexes (rebuilt by `make data` / `make index`)
+data/
+artifacts/
+
+deploy/store.tar.gz
+
+# dev-split experiments made while tuning; the reported runs are test-*, ablation-* and dev-claude-*
+results/dev-v*/
+results/*-retrieval/
+results/quick/
+*.egg-info/
+deploy/space/
