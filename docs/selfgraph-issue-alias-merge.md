@@ -1,33 +1,28 @@
-# Bug: default entity resolution merges unrelated entities that share a generic alias such as "the company"
+Title: Bug: default resolver merges unrelated entities that share a generic alias such as "the company"
 
-Draft of an issue for [hydra-db/selfgraph](https://github.com/hydra-db/selfgraph). Found while building
-a 609-article news graph for the Prove It hackathon. SelfGraph 0.3.0, Python, `HydraDBStore`,
-LLM extraction, `resolution: default`.
+### What happens
 
-## What happens
+With the default resolver, two entities that both list a descriptive alias such as "the
+company", "the case" or "the laptop" are merged as an `alias` match at confidence 0.95. LLM
+extraction returns such aliases often, because the text refers to the entity that way, so the
+second company ever called "the company" is folded into the first, and so is every later one.
+The surviving node keeps the first name, collects the others as aliases, and takes over every
+relation of the absorbed entities.
 
-An LLM asked for an entity's aliases lists every way the text refers to it, including bare
-descriptions: "the company", "the club", "the case". The default resolver treats each alias as
-a match key, so the second company that is ever called "the company" is merged into the first
-one (`entity_merged`, alias, confidence 0.95). The node keeps the first name and collects the
-others as aliases.
-
-On MultiHop-RAG (609 news articles, 18,589 extracted entities):
+On a 609-article news graph (MultiHop-RAG, about 18,600 entities):
 
 - `organization:alameda-research` ended with 96 aliases, among them Uber, Boeing, Tesla, HP,
-  Rogers Communications, The Epoch Times, ExpressVPN and Proton.
+  Rogers Communications and Proton.
 - `event:amazon-antitrust-lawsuit` took in 47 other lawsuits through "the case" and "the lawsuit".
 - `product:13-inch-macbook-pro` took in the 14 and 16 inch models through "the laptop".
-- Sports teams that share a nickname became one team: New York Giants with GWS Giants, Detroit
-  Lions with Brisbane Lions, Arizona Cardinals with the Diamondbacks.
 
-Every relation and source count of the absorbed entities moves to the wrong node, so
-`neighbors`, `find_path` and `retrieve` return facts about one company for a question about
-another.
+Expected: Uber and Boeing stay separate entities. An alias with no proper word (a determiner
+plus a common noun, or a lone common noun) should not be enough on its own to merge two
+entities.
 
-## Reproduce
+### How to reproduce
 
-No real LLM is needed. This scripted client returns what a model typically returns.
+No real model is needed: this scripted client returns what a model typically returns.
 
 ```python
 import asyncio
@@ -62,37 +57,38 @@ async def main():
             result = await graph.insert.text(text, source_id=source)
             print(source, [(e.id, e.name) for e in result.entities], [w.code for w in result.warnings])
         print(await graph.entities.get("organization:uber-technologies"))
+        print("aliases:", (await graph.entities.get("organization:alameda-research")).aliases)
 
 
 asyncio.run(main())
 ```
 
-Output:
+Output, against a local HydraDB node:
 
 ```text
 a1 [('organization:alameda-research', 'Alameda Research')] []
 a2 [('organization:alameda-research', 'Alameda Research')] ['entity_merged']
 a3 [('organization:alameda-research', 'Alameda Research')] ['entity_merged']
 None
+aliases: ['Alameda', 'the company', 'Uber', 'Uber Technologies', 'Boeing']
 ```
 
-`organization:alameda-research` now has the aliases `Alameda`, `the company`, `Uber`,
-`Uber Technologies` and `Boeing`.
+### Which SDK
 
-## Expected
+Python
 
-Uber and Boeing stay their own entities. An alias that is a determiner plus a common noun, or
-a lone common noun, should not be enough to merge two entities.
+### Version or commit
 
-## A possible fix
+selfgraph 0.3.0 from PyPI. Not run on main. Read at main 0387561: the alias signal in
+`DefaultResolver._scorer` (`src/selfgraph/resolution.py`) still fires on any shared folded form,
+and the entity prompt in `src/selfgraph/extraction/prompts.py` still asks for "any entity
+`aliases`" with no guidance on descriptions.
 
-In the `default` resolution tier, do not use an alias as a match key when it has no proper
-word: no capitalised or numeric token left after dropping determiners and generic nouns. Such
-an alias can still be stored for display. The built-in entity prompt could also ask the model
-to leave descriptions out of `aliases`.
+### Anything else
 
-The check we use to work around it on the read side is `dateline/names.py::is_proper` in this
-repository. It is about 15 lines and has no dependencies.
+One possible direction: in the default tier, skip an alias as a match key when no capitalised
+or numeric word is left after dropping determiners and generic nouns. It can still be stored
+for display. The entity prompt could also ask the model to leave descriptions out of `aliases`.
 
-Nickname collisions ("Giants") need more than this rule, for example a type-and-context check
-before an alias-only merge, and are probably a separate issue.
+Teams that share a nickname ("Giants" for the New York Giants and the GWS Giants) merge the
+same way but need more than this rule; that is probably a separate issue.
